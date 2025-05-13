@@ -11,10 +11,10 @@ const MainLayout = ({ children }: { children?: React.ReactNode }) => {
   const navigate = useNavigate();
 
   const navItems: NavItemConfig[] = [
-    { id: "stations", label: "Stations", icon: <LuMapPin size={22} />, onClick: () => navigate("/"), route: "/" },
-    { id: "unlock", label: "Unlock", icon: <CiUnlock size={22} />, onClick: () => navigate("/"), route: "/" },
-    { id: "history", label: "History", icon: <MdHistory size={22} />, onClick: () => navigate("/service/history"), route: "/" },
-    { id: "account", label: "Account", icon: <MdOutlineManageAccounts size={22} />, onClick: () => navigate("/"), route: "/" },
+    { id: "stations", label: "Stations", icon: <LuMapPin size={22} />, onClick: () => navigate("/service/stations"), route: "/service/stations" },
+    { id: "unlock", label: "Unlock", icon: <CiUnlock size={22} />, onClick: () => navigate("/service/unlock"), route: "/service/unlock" },
+    { id: "history", label: "History", icon: <MdHistory size={22} />, onClick: () => navigate("/service/history"), route: "/service/history" },
+    { id: "account", label: "Account", icon: <MdOutlineManageAccounts size={22} />, onClick: () => navigate("/service/account"), route:"/service/account" },
   ];
 
   return (

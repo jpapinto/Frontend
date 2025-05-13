@@ -20,7 +20,7 @@ const NavButton: React.FC<NavItemProps> = ({
   const baseStyles = "flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200";
   const color = active
     ? activeColor || "bg-blue-primary text-white hover:bg-blue-primary-hover focus:outline-none focus:ring-0"
-    : inactiveColor || "bg-gray-100 text-black hover:bg-gray-200 focus:outline-none focus:ring-0";
+    : inactiveColor || "bg-blue-darker text-white hover:bg-blue-primary-hover focus:outline-none focus:ring-0";
 
   return (
     <button
