@@ -13,7 +13,7 @@ const MainLayout = ({ children }: { children?: React.ReactNode }) => {
   const navItems: NavItemConfig[] = [
     { id: "stations", label: "Stations", icon: <LuMapPin size={22} />, onClick: () => navigate("/"), route: "/" },
     { id: "unlock", label: "Unlock", icon: <CiUnlock size={22} />, onClick: () => navigate("/"), route: "/" },
-    { id: "history", label: "History", icon: <MdHistory size={22} />, onClick: () => navigate("/"), route: "/" },
+    { id: "history", label: "History", icon: <MdHistory size={22} />, onClick: () => navigate("/service/history"), route: "/" },
     { id: "account", label: "Account", icon: <MdOutlineManageAccounts size={22} />, onClick: () => navigate("/"), route: "/" },
   ];
 
