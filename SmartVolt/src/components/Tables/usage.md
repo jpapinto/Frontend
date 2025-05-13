@@ -2,6 +2,8 @@
 
 Here is an example of how to use the `SimpleTable` component in your React application. This example demonstrates how to create a table with various columns and rows, including icons and custom labels.
 
+Here's the code:
+
 ```tsx
 import type { CollumnDefinition } from "./components/Tables/SimpleTable";
 import { SeverityLabel, SimpleTable } from "./components";
@@ -17,7 +19,33 @@ const App: React.FC = () => {
 
   const widthClass = "w-3/4";
   const heightClass = "h-full";
-  
+
+  function getTextColor(level: "Fast" | "Medium" | "Slow") {
+    switch (level) {
+      case "Fast":
+        return "#dbeafe";  // Light on Dark Blue
+      case "Medium":
+        return "#1e3a8a";  // Dark on Mid Blue
+      case "Slow":
+        return "#1e3a8a";  // Dark on Light Blue
+      default:
+        return "#000000";  // Fallback
+    }
+  }
+
+  function getBgColor(level: "Fast" | "Medium" | "Slow") {
+    switch (level) {
+      case "Fast":
+        return "#1e3a8a";  // Light on Dark Blue
+      case "Medium":
+        return "#93c5fd";  // Dark on Mid Blue
+      case "Slow":
+        return "#dbeafe";  // Dark on Light Blue
+      default:
+        return "#ffffff";  // Fallback
+    }
+  }
+
   const columns: CollumnDefinition[] = [
     { name: "Date", sortable: false, icon: <BsCalendarDateFill /> },
     { name: "Station", sortable: false, icon: <BsEvStation /> },
@@ -29,14 +57,14 @@ const App: React.FC = () => {
   ];
 
   const rows = [
-    ["Apr 12 2025, 10:30 ", "Elm Street EV Hub", <SeverityLabel key="row-1-label" text="Fast" textColor="#dbeafe" bgColor="#1e3a8a"/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 11:00 ", "Elm Street EV Hub", <SeverityLabel key="row-2-label" text="Slow" textColor="#1e3a8a" bgColor="#dbeafe"/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 11:30 ", "Elm Street EV Hub", <SeverityLabel key="row-3-label" text="Fast" textColor="#dbeafe" bgColor="#1e3a8a"/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 12:00 ", "Elm Street EV Hub", <SeverityLabel key="row-4-label" text="Medium" textColor="#1e3a8a" bgColor="#93c5fd"/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 12:30 ", "Elm Street EV Hub", <SeverityLabel key="row-5-label" text="Slow" textColor="#1e3a8a" bgColor="#dbeafe"/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 13:00 ", "Elm Street EV Hub", <SeverityLabel key="row-6-label" text="Medium" textColor="#1e3a8a" bgColor="#93c5fd"/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 13:30 ", "Elm Street EV Hub", <SeverityLabel key="row-7-label" text="Slow" textColor="#1e3a8a" bgColor="#dbeafe"/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 14:00 ", "Elm Street EV Hub", <SeverityLabel key="row-8-label" text="Fast" textColor="#dbeafe" bgColor="#1e3a8a"/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
+    ["Apr 12 2025, 10:30 ", "Elm Street EV Hub", <SeverityLabel key="row-1-label" text="Fast" textColor={getTextColor("Fast")} bgColor={getBgColor("Fast")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
+    ["Apr 12 2025, 11:00 ", "Elm Street EV Hub", <SeverityLabel key="row-2-label" text="Slow" textColor={getTextColor("Slow")} bgColor={getBgColor("Slow")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
+    ["Apr 12 2025, 11:30 ", "Elm Street EV Hub", <SeverityLabel key="row-3-label" text="Fast" textColor={getTextColor("Fast")} bgColor={getBgColor("Fast")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
+    ["Apr 12 2025, 12:00 ", "Elm Street EV Hub", <SeverityLabel key="row-4-label" text="Medium" textColor={getTextColor("Medium")} bgColor={getBgColor("Medium")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
+    ["Apr 12 2025, 12:30 ", "Elm Street EV Hub", <SeverityLabel key="row-5-label" text="Slow" textColor={getTextColor("Slow")} bgColor={getBgColor("Slow")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
+    ["Apr 12 2025, 13:00 ", "Elm Street EV Hub", <SeverityLabel key="row-6-label" text="Medium" textColor={getTextColor("Medium")} bgColor={getBgColor("Medium")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
+    ["Apr 12 2025, 13:30 ", "Elm Street EV Hub", <SeverityLabel key="row-7-label" text="Slow" textColor={getTextColor("Slow")} bgColor={getBgColor("Slow")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
+    ["Apr 12 2025, 14:00 ", "Elm Street EV Hub", <SeverityLabel key="row-8-label" text="Fast" textColor={getTextColor("Fast")} bgColor={getBgColor("Fast")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
   ];
 
   const handleSort = (index: number, direction: "asc" | "desc") => {
@@ -56,3 +84,4 @@ const App: React.FC = () => {
 
 export default App;
 ```
+
