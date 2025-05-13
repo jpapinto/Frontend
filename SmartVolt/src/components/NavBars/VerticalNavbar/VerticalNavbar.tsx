@@ -2,13 +2,8 @@ import React from 'react';
 import NavButton from './NavButton';
 import { MdOutlineLogout } from "react-icons/md";
 import { useLocation } from 'react-router-dom';
-import LanguageSelect from '../../LanguageSelect/LanguageSelect';
 import { useState } from "react";
-import {
-  ConfirmationModal 
-} from "../../../components";
-import { useLanguage } from '../../../contexts/LanguageContext';
-import { useAuth } from "../../../contexts/AuthContext";
+// import { useAuth } from "../../../contexts/AuthContext";
 
 export interface NavItemConfig {
   id: string;
@@ -28,14 +23,13 @@ interface NavbarProps {
 const VerticalNavbar: React.FC<NavbarProps> = ({ items, backgroundColor }) => {
   const location = useLocation();
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
-  const { traduction } = useLanguage();
-  const { logout } = useAuth();
+  // const { logout } = useAuth();
   
-  const defaultBackgroundColor = 'bg-gray-50';
+  const defaultBackgroundColor = 'bg-blue-darker';
   const color = backgroundColor || defaultBackgroundColor;
 
   return (
-      <div className={`h-screen ${color} p-2 flex flex-col py-4`}>
+      <div className={`h-screen ${color} p-2 flex flex-col py-4 rounded-tr-2xl`}>
         <div className='flex flex-col gap-2 flex-grow py-2'>
           {items.map(item => (
             <NavButton
@@ -51,8 +45,6 @@ const VerticalNavbar: React.FC<NavbarProps> = ({ items, backgroundColor }) => {
         </div>
 
         <div className="flex flex-col gap-2 ">
-          <LanguageSelect />
-
           <NavButton
             active={true}
             icon={<MdOutlineLogout size={22} />}
@@ -60,15 +52,6 @@ const VerticalNavbar: React.FC<NavbarProps> = ({ items, backgroundColor }) => {
           />
         </div>
       
-        <ConfirmationModal
-          isOpen={isLogoutModalOpen}
-          message={traduction("log_out_warning")}
-          onConfirm={() => {
-            setIsLogoutModalOpen(false);
-            logout();
-          }}
-          onCancel={() => setIsLogoutModalOpen(false)}
-        />
       </div>
   );
 };
