@@ -7,8 +7,6 @@ import {
   PerformanceSection,
 } from "../components";
 
-import { MainLayout } from "../components";
-
 export default function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen">
@@ -33,6 +31,5 @@ export default function LandingPage() {
       </main>
       <Footer />
     </div>
-    </MainLayout>
   );
 }
