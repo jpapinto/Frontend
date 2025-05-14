@@ -14,3 +14,4 @@ export { default as CheckboxFilter } from "./CheckboxFilter/CheckboxFilter";
 export { default as EVStationDetails } from "./EVStationDetails/EVStationDetails";
 export { default as GridButton } from "./Buttons/GridButton";
 export { default as ScrollableOptionGrid } from "./ScrollableOptionGrid/ScrollableOptionGrid";
+export { default as SimpleButton } from "./Buttons/SimpleButton";
