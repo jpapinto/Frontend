@@ -1,20 +1,32 @@
-import { MainLayout } from "../components";
-
-import { FiUser } from "react-icons/fi";
+import { MainLayout, PaymentDetails } from "../components";
 
 export default function ServiceChargingHistoryPage() {
-
   return (
     <MainLayout>
-      {/* Page Title */}
-      <div className="flex flex-col items-center mt-8 mb-4">
-        <div className="flex items-center gap-2">
-          <FiUser className="w-8 h-8" />
-          <h1 className="text-2xl font-bold">Charging History</h1>
+      <div className="grid grid-cols-12 gap-8 mx-16 min-h-screen">
+        {/* Left Section - 6/12 width */}
+        <div className="col-span-6 mt-6">
+          <PaymentDetails
+            title="Details"
+            stationName="Central Plaza Charging Station"
+            date="April 10, 2024, 10:00 AM"
+            power={50}
+            duration={30}
+            pricePerkWh={0.25}
+          />
         </div>
-        <hr className="w-1/2 border-t-4 border-gray-300 mt-2 rounded-full" />
+
+        {/* Vertical Divider */}
+        <div className="col-span-1 flex justify-center">
+          <div className="border-l border-gray-300 rounded-full h-full"></div>
+        </div>
+
+        {/* Right Section - 5/12 width */}
+        <div className="col-span-5 flex items-start mt-6">
+          {/* CompletePayment component goes here */}
+          <span className="text-gray-500">CompletePayment component here</span>
+        </div>
       </div>
     </MainLayout>
-
   );
 }
