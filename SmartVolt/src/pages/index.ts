@@ -2,3 +2,4 @@ export { default as LandingPage } from "./LandingPage";
 export { default as ServiceChargingHistoryPage } from "./ServiceChargingHistoryPage";
 export { default as ServiceStationsMapPage } from "./ServiceStationsMapPage";
 export { default as ServiceBookingPage } from "./ServiceBookingPage";
+export { default as PaymentPage } from "./PaymentPage";
