@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { MainLayout, EVStationDetails, ScrollableOptionGrid, SimpleButton } from "../components";
+import { MainLayout, EVStationDetails, ScrollableOptionGrid, SimpleButton, ConfirmationModal, WarningModal  } from "../components";
 
 export default function ServiceBookingPage() {
   const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
   const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
+  const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
+  const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
 
   const dateButtons = [
     { firstLine: "Monday", secondLine: "May 12" },
@@ -50,17 +52,26 @@ export default function ServiceBookingPage() {
 
   const handleConfirmBooking = () => {
     if (selectedDateIndex === null || selectedSlotIndex === null) {
-      alert("Please select both a date and a time slot before confirming.");
+      setIsWarningModalOpen(true);
       return;
     }
+    setIsConfirmationModalOpen(true);
+  };
 
-    const selectedDate = dateButtons[selectedDateIndex];
-    const selectedSlot = slotButtons[selectedSlotIndex];
+  const handleCloseWarningModal = () => setIsWarningModalOpen(false);
+  const handleCloseConfirmationModal = () => setIsConfirmationModalOpen(false);
 
-    alert(`Booking Confirmed!\nDate: ${selectedDate.firstLine} ${selectedDate.secondLine}\nSlot: ${selectedSlot.firstLine}`);
+  const handleFinalConfirmation = () => {
+    const selectedDate = dateButtons[selectedDateIndex!];
+    const selectedSlot = slotButtons[selectedSlotIndex!];
+
+    console.log(`Booking confirmed for ${selectedDate.firstLine} ${selectedDate.secondLine} at ${selectedSlot.firstLine}`);
+    setIsConfirmationModalOpen(false);
   };
 
   return (
+    <>
+    
     <MainLayout>
       <div className="flex gap-20 mt-12 ml-32">
         {/* Left Column */}
@@ -98,5 +109,26 @@ export default function ServiceBookingPage() {
         <SimpleButton text="Confirm Booking" onClick={handleConfirmBooking} />
       </div>
     </MainLayout>
+
+    {/* Render warning modal */}
+    {isWarningModalOpen && (
+      <WarningModal
+        isOpen={isWarningModalOpen}
+        message="Please select a date and time slot before confirming your booking."
+        onClose={handleCloseWarningModal}
+      />
+    )}
+    
+    {/* Render confirmation modal */}
+    {isConfirmationModalOpen && selectedDateIndex !== null && selectedSlotIndex !== null && (
+    <ConfirmationModal
+        isOpen={isConfirmationModalOpen}
+        message={`Confirm booking for ${dateButtons[selectedDateIndex].firstLine} ${dateButtons[selectedDateIndex].secondLine} at ${slotButtons[selectedSlotIndex].firstLine}?`}
+        onConfirm={handleFinalConfirmation}
+        onCancel={handleCloseConfirmationModal}
+    />
+    )}
+
+    </>
   );
 }
