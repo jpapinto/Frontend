@@ -3,13 +3,13 @@ import React, { useState } from "react";
 interface GridButtonProps {
   firstLine: string;
   secondLine: string | boolean;
+  isSelected: boolean;
+  onClick: () => void;
 }
 
-const GridButton: React.FC<GridButtonProps> = ({ firstLine, secondLine }) => {
-  const [isSelected, setIsSelected] = useState(false);
-
+const GridButton: React.FC<GridButtonProps> = ({ firstLine, secondLine, isSelected, onClick }) => {
   const baseClasses =
-    "w-36 h-20 rounded-xl flex flex-col items-center justify-center border text-center cursor-pointer transition-colors duration-200";
+    "w-36 h-20 rounded-xl flex flex-col items-center justify-center border-4 text-center cursor-pointer transition-colors duration-200";
 
   const selectedClasses =
     "bg-blue-primary border-blue-primary text-white hover:bg-blue-primary-hover hover:border-blue-primary-hover";
@@ -44,7 +44,10 @@ const GridButton: React.FC<GridButtonProps> = ({ firstLine, secondLine }) => {
 
   return (
     <div
-      onClick={() => setIsSelected(!isSelected)}
+      role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onClick()}
       className={`${baseClasses} ${isSelected ? selectedClasses : unselectedClasses}`}
     >
       <span className="text-xl font-medium leading-tight">{firstLine}</span>
