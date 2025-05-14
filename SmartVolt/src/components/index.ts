@@ -11,3 +11,4 @@ export { default as PerformanceSection } from "./LandingPage/PerformanceSection"
 export { default as HorizontalNavbar } from "./NavBars/HorizontalNavbar/HorizontalNavbar";
 export { default as MapComponent } from "./MapComponent/MapComponent";
 export { default as CheckboxFilter } from "./CheckboxFilter/CheckboxFilter";
+export { default as EVStationDetails } from "./EVStationDetails/EVStationDetails";
