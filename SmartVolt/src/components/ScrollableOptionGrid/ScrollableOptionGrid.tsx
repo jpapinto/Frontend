@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { GridButton }  from "../../components";
+import { GridButton } from "../../components";
 
 interface GridButtonData {
   firstLine: string;
@@ -10,16 +10,19 @@ interface ScrollableOptionGridProps {
   gridTitle: string;
   buttons: GridButtonData[];
   numberOfLinesToDisplay: number;
+  selectedIndex: number | null;
+  setSelectedIndex: (index: number | null) => void;
 }
 
 const ScrollableOptionGrid: React.FC<ScrollableOptionGridProps> = ({
   gridTitle,
   buttons,
   numberOfLinesToDisplay,
+  selectedIndex,
+  setSelectedIndex,
 }) => {
   const buttonRef = useRef<HTMLDivElement | null>(null);
   const [buttonHeight, setButtonHeight] = useState<number>(0);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (buttonRef.current) {
@@ -28,9 +31,7 @@ const ScrollableOptionGrid: React.FC<ScrollableOptionGridProps> = ({
     }
   }, [buttons.length]);
 
-  const totalHeight = buttonHeight * numberOfLinesToDisplay + 48; // +32 for spacing/padding
-
-  console.log("Button Height:", buttonHeight);
+  const totalHeight = buttonHeight * numberOfLinesToDisplay + 48;
 
   return (
     <div className="flex flex-col items-center space-y-2">

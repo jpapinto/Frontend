@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 
 interface GridButtonProps {
   firstLine: string;
@@ -8,6 +8,8 @@ interface GridButtonProps {
 }
 
 const GridButton: React.FC<GridButtonProps> = ({ firstLine, secondLine, isSelected, onClick }) => {
+  const isDisabled = secondLine === false;
+
   const baseClasses =
     "w-36 h-20 rounded-xl flex flex-col items-center justify-center border-4 text-center cursor-pointer transition-colors duration-200";
 
@@ -17,12 +19,15 @@ const GridButton: React.FC<GridButtonProps> = ({ firstLine, secondLine, isSelect
   const unselectedClasses =
     "bg-white border-neutral-200 text-black hover:bg-gray-100";
 
+  const disabledClasses =
+    "bg-white border-neutral-200 text-black opacity-40 cursor-not-allowed";
+
   const renderSecondLine = () => {
     if (typeof secondLine === "string") {
       return <span className="text-sm font-medium leading-tight">{secondLine}</span>;
     }
 
-    if (typeof secondLine === "boolean" && !isSelected) {
+    if (!isSelected) {
       return (
         <span
           className={`text-sm font-medium leading-tight ${
@@ -34,7 +39,6 @@ const GridButton: React.FC<GridButtonProps> = ({ firstLine, secondLine, isSelect
       );
     }
 
-    // When selected, render second line as white (default styling)
     return (
       <span className="text-sm font-medium leading-tight text-white">
         {secondLine ? "Available" : "Booked"}
@@ -42,13 +46,26 @@ const GridButton: React.FC<GridButtonProps> = ({ firstLine, secondLine, isSelect
     );
   };
 
+  const handleClick = () => {
+    if (!isDisabled) {
+      onClick();
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!isDisabled && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      onClick();
+    }
+  };
+
   return (
     <div
       role="button"
-      tabIndex={0}
-      onClick={onClick}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onClick()}
-      className={`${baseClasses} ${isSelected ? selectedClasses : unselectedClasses}`}
+      tabIndex={isDisabled ? -1 : 0}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      className={`${baseClasses} ${isDisabled ? disabledClasses : isSelected ? selectedClasses : unselectedClasses}`}
     >
       <span className="text-xl font-medium leading-tight">{firstLine}</span>
       {renderSecondLine()}
