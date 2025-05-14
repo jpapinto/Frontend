@@ -8,3 +8,4 @@ export { default as HomeSection } from "./LandingPage/HomeSection";
 export { default as ServiceSection } from "./LandingPage/ServiceSection";
 export { default as EcosystemSection } from "./LandingPage/EcosystemSection";
 export { default as PerformanceSection } from "./LandingPage/PerformanceSection";
+export { default as HorizontalNavbar } from "./NavBars/HorizontalNavbar/HorizontalNavbar";
