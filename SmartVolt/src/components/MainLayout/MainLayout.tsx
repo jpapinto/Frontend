@@ -18,7 +18,7 @@ const MainLayout = ({ children }: { children?: React.ReactNode }) => {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col h-screen">
       <HorizontalNavbar />
       <div className="flex flex-grow">
         <div className="sticky top-0 h-screen">
