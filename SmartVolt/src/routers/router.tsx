@@ -4,7 +4,8 @@ import { LandingPage, ServiceChargingHistoryPage } from "../pages";
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<LandingPage />} />
+      {/* <Route path="/" element={<LandingPage />} /> */}
+      <Route path="/" element={<ServiceChargingHistoryPage />} />
 
       {/* Service Routes Group */}
       <Route path="/service">

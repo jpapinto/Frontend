@@ -71,7 +71,7 @@ export default function ServiceChargingHistoryPage() {
           <FiUser className="w-8 h-8" />
           <h1 className="text-2xl font-bold">Charging History</h1>
         </div>
-        <hr className="w-1/2 border-t border-gray-300 mt-2 rounded-full" />
+        <hr className="w-1/2 border-t-4 border-gray-300 mt-2 rounded-full" />
       </div>
 
       {/* Centered Table */}
