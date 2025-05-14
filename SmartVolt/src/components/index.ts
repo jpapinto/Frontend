@@ -9,3 +9,5 @@ export { default as ServiceSection } from "./LandingPage/ServiceSection";
 export { default as EcosystemSection } from "./LandingPage/EcosystemSection";
 export { default as PerformanceSection } from "./LandingPage/PerformanceSection";
 export { default as HorizontalNavbar } from "./NavBars/HorizontalNavbar/HorizontalNavbar";
+export { default as MapComponent } from "./MapComponent/MapComponent";
+export { default as CheckboxFilter } from "./CheckboxFilter/CheckboxFilter";

@@ -28,7 +28,7 @@ interface CustomMarker {
     longitude: number;
   };
   title: string;
-  photoID: string;
+  stationID: string;
   callable: () => void;
 }
 
@@ -95,7 +95,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
 
   markers.forEach((marker) => {
     try {
-      updatedIcons[marker.photoID] = L.icon({
+      updatedIcons[marker.stationID] = L.icon({
         iconUrl: defaultBlueMarker.options.iconUrl || "",
         iconSize: [50, 50],
         iconAnchor: [25, 50],
@@ -103,7 +103,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
         className: "rounded-lg",
       });
     } catch (error) {
-      updatedIcons[marker.photoID] = defaultBlueMarker;
+      updatedIcons[marker.stationID] = defaultBlueMarker;
     }
   });
 
@@ -112,7 +112,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
 
 
   const handlePopupOpen = async (marker: CustomMarker) => {
-    const alreadyLoaded = markerAddresses[marker.photoID];
+    const alreadyLoaded = markerAddresses[marker.stationID];
     if (alreadyLoaded !== undefined) return; // Do nothing if already cached
   
     try {
@@ -122,14 +122,14 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
       );
       setMarkerAddresses((prev) => ({
         ...prev,
-        [marker.photoID]: address || "",
+        [marker.stationID]: address || "",
       }));
-      console.log("photoID", marker.photoID, "address", address);
+      console.log("stationID", marker.stationID, "address", address);
     } catch (err) {
       console.error("Error fetching address:", err);
       setMarkerAddresses((prev) => ({
         ...prev,
-        [marker.photoID]: "",
+        [marker.stationID]: "",
       }));
     }
   };
@@ -182,7 +182,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
           <Marker
             key={index}
             position={[marker.latlng.latitude, marker.latlng.longitude]}
-            icon={markerIcons[marker.photoID] || defaultBlueMarker}
+            icon={markerIcons[marker.stationID] || defaultBlueMarker}
             eventHandlers={{
               popupopen: () => handlePopupOpen(marker),
             }}
@@ -191,7 +191,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
               <div className="text-center">
                 <h2 className="font-bold">{marker.title}</h2>
                 <p>
-                  {markerAddresses[marker.photoID]}
+                  {markerAddresses[marker.stationID]}
                 </p>
                 <button
                   className="mt-1 px-3 py-1 bg-blue-800 text-white hover:bg-blue-700 rounded-md"
