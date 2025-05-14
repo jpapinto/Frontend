@@ -1,7 +1,5 @@
 import { useRef, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
-import { Tooltip } from "flowbite-react";
-
 interface CheckboxFilterProps {
   categories: string[];
   descriptions: Record<string, string>;
@@ -46,6 +44,7 @@ const CheckboxFilter: React.FC<CheckboxFilterProps> = ({
     setSelectedCategories(updatedCategories);
   };
 
+
   return (
     <div
       ref={containerRef}
@@ -55,7 +54,7 @@ const CheckboxFilter: React.FC<CheckboxFilterProps> = ({
             localStorage.setItem("FiltersExpanded", "true");
           }
       }}      
-      className={`border rounded-lg shadow-md p-4 bg-white transition-all duration-300
+      className={`rounded-lg shadow-md p-4 bg-white transition-all duration-300
         ${expanded ? "w-full sm:w-64" : "w-min cursor-pointer"}`}
       style={{ height }}
     >
@@ -95,11 +94,15 @@ const CheckboxFilter: React.FC<CheckboxFilterProps> = ({
                 checked={selectedCategories.includes(category)}
                 onChange={() => toggleCategory(category)}
               />
-              <span>{"Category"}</span>
+              <span>{category}</span>
               {descriptions[category] && (
-                <Tooltip content={descriptions[category]}>
+                <div className="relative group">
                   <Info size={16} className="text-gray-500 cursor-help" />
-                </Tooltip>
+                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block bg-gray-700 text-white text-xs rounded py-1 px-2 z-10 whitespace-nowrap">
+                    {descriptions[category]}
+                  </div>
+                </div>
+
               )}
             </label>
           ))}

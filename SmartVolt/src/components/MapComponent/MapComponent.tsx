@@ -91,24 +91,18 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
   const [ markerAddresses, setMarkerAddresses] = useState<Record<string, string>>({});
 
   useEffect(() => {
-  const updatedIcons: Record<string, L.Icon> = {};
-
-  markers.forEach((marker) => {
-    try {
-      updatedIcons[marker.stationID] = L.icon({
-        iconUrl: defaultBlueMarker.options.iconUrl || "",
-        iconSize: [50, 50],
-        iconAnchor: [25, 50],
-        popupAnchor: [0, -40],
-        className: "rounded-lg",
+    const icons: Record<string, L.Icon> = {};
+    markers.forEach((marker) => {
+      icons[marker.stationID] = L.icon({
+      iconUrl: defaultBlueMarker.options.iconUrl || "",
+      iconSize: [25, 32],       // <- Better size
+      iconAnchor: [12, 32],     // <- Center bottom point
+      popupAnchor: [1, -32],
+      className: "rounded-lg",
       });
-    } catch (error) {
-      updatedIcons[marker.stationID] = defaultBlueMarker;
-    }
-  });
-
-  setMarkerIcons(updatedIcons);
-}, [markers]);
+    });
+    setMarkerIcons(icons);
+  }, [markers]);
 
 
   const handlePopupOpen = async (marker: CustomMarker) => {

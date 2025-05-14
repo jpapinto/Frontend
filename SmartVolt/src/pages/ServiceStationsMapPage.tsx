@@ -79,7 +79,7 @@ export default function ServiceStationsMapPage() {
     );
     setMarkersData([
       {
-        latlng: { latitude: 40.643605, longitude: -8.647361 },
+        latlng: { latitude: 40.613605, longitude: -8.647361 },
         title: "Station 1",
         stationID: "1",
         callable: () => {
@@ -87,7 +87,7 @@ export default function ServiceStationsMapPage() {
         },
       },
       {
-        latlng: { latitude: 40.643605, longitude: -8.647361 },
+        latlng: { latitude: 40.623605, longitude: -8.647361 },
         title: "Station 2",
         stationID: "2",
         callable: () => {
@@ -95,13 +95,62 @@ export default function ServiceStationsMapPage() {
         },
       },
       {
-        latlng: { latitude: 40.643605, longitude: -8.647361 },
+        latlng: { latitude: 40.6343605, longitude: -8.647361 },
         title: "Station 3",
         stationID: "3",
         callable: () => {
           navigate("/station/3");
         },
-      }
+      },
+      {
+        latlng: { latitude: 40.643205, longitude: -8.657361 },
+        title: "Station 4",
+        stationID: "4",
+        callable: () => {
+          navigate("/station/4");
+        },
+      },
+      {
+        latlng: { latitude: 40.623605, longitude: -8.637361 },
+        title: "Station 5",
+        stationID: "5",
+        callable: () => {
+          navigate("/station/5");
+        },
+      },
+      {
+        latlng: { latitude: 40.621605, longitude: -8.637361 },
+        title: "Station 6",
+        stationID: "6",
+        callable: () => {
+          navigate("/station/6");
+        },
+      },
+      {
+        latlng: { latitude: 40.620605, longitude: -8.637361 },
+        title: "Station 7",
+        stationID: "7",
+        callable: () => {
+          navigate("/station/7");
+        },
+      },
+      {
+        latlng: { latitude: 40.620605, longitude: -8.637361 },
+        title: "Station 8",
+        stationID: "8",
+        callable: () => {
+          navigate("/station/8");
+        },
+      },
+      {
+        latlng: { latitude: 40.620605, longitude: -8.637361 },
+        title: "Station 9",
+        stationID: "9",
+        callable: () => {
+          navigate("/station/9");
+        },
+      },
+
     ]);
   }, [navigate]);
 
