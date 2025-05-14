@@ -12,3 +12,4 @@ export { default as HorizontalNavbar } from "./NavBars/HorizontalNavbar/Horizont
 export { default as MapComponent } from "./MapComponent/MapComponent";
 export { default as CheckboxFilter } from "./CheckboxFilter/CheckboxFilter";
 export { default as EVStationDetails } from "./EVStationDetails/EVStationDetails";
+export { default as GridButton } from "./Buttons/GridButton";
