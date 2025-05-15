@@ -12,8 +12,8 @@ const SearchBar: React.FC<SearchBarProps> = ({
   onChange,
 }) => {
   return (
-    <div className="relative w-full max-w-md">
-      <div className="flex items-center border border-gray-300 rounded-full focus-within:ring-2 focus-within:ring-gray-300">
+    <div className="relative w-full max-w-lg">
+      <div className="flex items-center border-2 border-gray-300 rounded-full focus-within:ring-2 focus-within:ring-gray-300">
         <input
           type="text"
           value={value}
@@ -21,7 +21,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
           placeholder={placeholder}
           className="w-full px-4 py-2 rounded-full focus:outline-none"
         />
-        <FaSearch className="text-gray-400 w-5 h-5 mr-3" />
+        <FaSearch className="text-gray-500 w-5 h-5 mr-3" />
       </div>
     </div>
   );
