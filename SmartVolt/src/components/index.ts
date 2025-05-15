@@ -18,3 +18,5 @@ export { default as SimpleButton } from "./Buttons/SimpleButton";
 export { default as ConfirmationModal } from "./ConfirmationModal/ConfirmationModal";
 export { default as WarningModal } from "./WarningModal/WarningModal";
 export { default as Modal } from "./Modal/Modal";
+export { default as PaymentDetails } from "./PaymentDetails/PaymentDetails";
+export { default as CompletePayment } from "./CompletePayment/CompletePayment";
