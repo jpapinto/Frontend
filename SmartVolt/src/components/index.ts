@@ -19,3 +19,4 @@ export { default as ConfirmationModal } from "./ConfirmationModal/ConfirmationMo
 export { default as WarningModal } from "./WarningModal/WarningModal";
 export { default as Modal } from "./Modal/Modal";
 export { default as PaymentDetails } from "./PaymentDetails/PaymentDetails";
+export { default as CompletePayment } from "./CompletePayment/CompletePayment";
