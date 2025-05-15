@@ -1,19 +1,39 @@
-import React, { useState } from "react";
+import React from "react";
 
 interface CompletePaymentProps {
   cardNumber: string;
   expirationDate: string;
   cvc: string;
+  setCardNumber: (value: string) => void;
+  setExpirationDate: (value: string) => void;
+  setCvc: (value: string) => void;
 }
+
+function formatCardNumber(input: string) {
+  const clean = input.replace(/\D/g, "").slice(0, 16); // Limit to 16 digits
+  return clean.replace(/(.{4})/g, "$1 ").trim();       // Add spaces every 4 digits
+}
+
+
+function formatExpirationDate(input: string) {
+  const clean = input.replace(/\D/g, "").slice(0, 4); // Limit to 4 digits
+  if (clean.length < 3) return clean;
+  return `${clean.slice(0, 2)}/${clean.slice(2)}`;
+}
+
+function formatCVC(input: string) {
+  return input.replace(/\D/g, "").slice(0, 3); // Limit to 3 digits
+}
+
 
 const CompletePayment: React.FC<CompletePaymentProps> = ({
   cardNumber,
   expirationDate,
   cvc,
+  setCardNumber,
+  setExpirationDate,
+  setCvc,
 }) => {
-  const [card, setCard] = useState(cardNumber);
-  const [expDate, setExpDate] = useState(expirationDate);
-  const [cvcCode, setCvcCode] = useState(cvc);
 
   return (
     <div className="bg-white p-6 max-w-xl mx-auto">
@@ -25,9 +45,9 @@ const CompletePayment: React.FC<CompletePaymentProps> = ({
         </label>
         <input
           type="text"
-          value={card}
-          onChange={(e) => setCard(e.target.value)}
-          placeholder="5456 6789 2345 5634"
+          value={cardNumber}
+          onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
+          placeholder="---- ---- ---- ----"
           className="w-full p-2 border border-gray-300 rounded-xl"
         />
       </div>
@@ -39,8 +59,8 @@ const CompletePayment: React.FC<CompletePaymentProps> = ({
           </label>
           <input
             type="text"
-            value={expDate}
-            onChange={(e) => setExpDate(e.target.value)}
+            value={expirationDate}
+            onChange={(e) => setExpirationDate(formatExpirationDate(e.target.value))}
             placeholder="MM/YY"
             className="w-full p-2 border border-gray-300 rounded-xl"
           />
@@ -51,8 +71,8 @@ const CompletePayment: React.FC<CompletePaymentProps> = ({
           </label>
           <input
             type="text"
-            value={cvcCode}
-            onChange={(e) => setCvcCode(e.target.value)}
+            value={cvc}
+            onChange={(e) => setCvc(formatCVC(e.target.value))}
             placeholder="CVC"
             className="w-full p-2 border border-gray-300 rounded-xl"
           />
