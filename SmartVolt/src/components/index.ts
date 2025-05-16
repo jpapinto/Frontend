@@ -18,6 +18,8 @@ export { default as SimpleButton } from "./Buttons/SimpleButton";
 export { default as ConfirmationModal } from "./ConfirmationModal/ConfirmationModal";
 export { default as WarningModal } from "./WarningModal/WarningModal";
 export { default as Modal } from "./Modal/Modal";
+export { default as PaymentDetails } from "./PaymentDetails/PaymentDetails";
+export { default as CompletePayment } from "./CompletePayment/CompletePayment";
 export { default as SearchBar } from "./SearchBar/SearchBar";
 export { default as EVCard } from "./EVCard/EVCard";
 export { default as ActionConfirmationModal } from "./Modals/ActionConfirmationModal";
