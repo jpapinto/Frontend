@@ -19,7 +19,7 @@ const Card: React.FC<CardProps> = ({
   actions = [],
 }) => {
   return (
-    <div className="flex justify-between border-2 border-gray-300 rounded-xl p-4 shadow-sm w-full max-w-3xl">
+    <div className="flex justify-between border-2 border-gray-300 rounded-xl p-4 shadow-sm w-full">
       <div>
         <h2 className="text-xl font-semibold">{title}</h2>
         <p className="text-gray-600">{address}</p>

@@ -20,3 +20,4 @@ export { default as WarningModal } from "./WarningModal/WarningModal";
 export { default as Modal } from "./Modal/Modal";
 export { default as SearchBar } from "./SearchBar/SearchBar";
 export { default as EVCard } from "./EVCard/EVCard";
+export { default as ActionConfirmationModal } from "./Modals/ActionConfirmationModal";

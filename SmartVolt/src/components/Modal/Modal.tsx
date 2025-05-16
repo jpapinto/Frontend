@@ -20,7 +20,7 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children }) => {
       />
 
       {/* 2. the actual modal content */}
-      <div className="relative z-10 bg-white p-6 rounded-md shadow-lg max-w-sm w-full">
+      <div className="relative z-10 bg-white p-6 rounded-md shadow-lg max-w-2xl w-full">
         {children}
       </div>
     </div>,
