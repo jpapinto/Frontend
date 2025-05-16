@@ -3,3 +3,4 @@ export { default as ServiceChargingHistoryPage } from "./ServiceChargingHistoryP
 export { default as ServiceStationsMapPage } from "./ServiceStationsMapPage";
 export { default as ServiceBookingPage } from "./ServiceBookingPage";
 export { default as ServicePaymentPage } from "./ServicePaymentPage";
+export { default as ServiceUnlockChargerPage } from "./ServiceUnlockChargerPage";
