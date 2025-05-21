@@ -18,12 +18,3 @@ jobs:
         with:
           context: .
           push: false
-
-
-        # uses: docker/build-push-action@v4
-        # with:
-        #   context: .
-        #   push: true
-        #   tags: |
-        #     ${{ env.REGISTRY }}/tqs-smartvolt/deploy-frontend:latest
-        #     ${{ env.REGISTRY }}/tqs-smartvolt/deploy-frontend:${{ github.sha }}
