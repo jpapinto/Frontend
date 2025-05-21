@@ -16,7 +16,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Build Frontend Docker image (Smoke Tests)
+      - name: Build Frontend Docker image (build Smoke Tests)
         with:
           context: .
           push: false
