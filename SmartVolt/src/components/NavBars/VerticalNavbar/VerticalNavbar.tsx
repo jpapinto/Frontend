@@ -24,7 +24,7 @@ const VerticalNavbar: React.FC<NavbarProps> = ({ items, backgroundColor }) => {
   const location = useLocation();
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   // const { logout } = useAuth();
-  
+
   const defaultBackgroundColor = 'bg-blue-darker';
   const color = backgroundColor || defaultBackgroundColor;
 
@@ -51,7 +51,7 @@ const VerticalNavbar: React.FC<NavbarProps> = ({ items, backgroundColor }) => {
             onClick={() => setIsLogoutModalOpen(true)}
           />
         </div>
-      
+
       </div>
   );
 };

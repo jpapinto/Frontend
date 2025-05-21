@@ -4,8 +4,8 @@ import { LandingPage, ServicePaymentPage, ServiceBookingPage, ServiceChargingHis
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* <Route path="/" element={<LandingPage />} /> */}
-      <Route path="/" element={<ServicePaymentPage />} />
+      <Route path="/" element={<LandingPage />} />
+      {/* <Route path="/" element={<ServicePaymentPage />} /> */}
 
       {/* Service Routes Group */}
       <Route path="/service">

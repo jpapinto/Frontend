@@ -25,7 +25,7 @@ export default function ServiceBookingPage() {
     { firstLine: "Monday", secondLine: "May 26" },
     { firstLine: "Tuesday", secondLine: "May 27" },
     { firstLine: "Wednesday", secondLine: "May 28" },
-    { firstLine: "Thursday", secondLine: "May 29" },        
+    { firstLine: "Thursday", secondLine: "May 29" },
   ];
 
   const slotButtons = [
@@ -47,7 +47,7 @@ export default function ServiceBookingPage() {
     { firstLine: "4:30 PM", secondLine: true },
     { firstLine: "5:00 PM", secondLine: true },
     { firstLine: "5:30 PM", secondLine: false },
-    { firstLine: "6:00 PM", secondLine: true }, 
+    { firstLine: "6:00 PM", secondLine: true },
   ];
 
   const handleConfirmBooking = () => {
@@ -71,7 +71,7 @@ export default function ServiceBookingPage() {
 
   return (
     <>
-    
+
     <MainLayout>
       <div className="flex gap-20 mt-12 ml-32">
         {/* Left Column */}
@@ -118,7 +118,7 @@ export default function ServiceBookingPage() {
         onClose={handleCloseWarningModal}
       />
     )}
-    
+
     {/* Render confirmation modal */}
     {isConfirmationModalOpen && selectedDateIndex !== null && selectedSlotIndex !== null && (
     <ConfirmationModal
