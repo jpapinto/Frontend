@@ -12,26 +12,26 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 const BarChart: React.FC<BarChartProps> = ({ title, description, data, maxValue, unit = "" }) => {
   return (
-    <div className="mb-10">
+    <div className="mb-16">
       {/* Title */}
-      <div className="flex items-center space-x-2 mb-1">
-        <span className="text-xl">📊</span>
-        <h2 className="text-2xl font-bold">{title}</h2>
+      <div className="flex items-center space-x-3 mb-2">
+        <span className="text-3xl">📊</span>
+        <h2 className="text-4xl font-bold">{title}</h2>
       </div>
 
       {/* Description */}
-      <p className="text-gray-600 mb-4">{description}</p>
+      <p className="text-xl text-gray-600 mb-6">{description}</p>
 
       {/* Chart */}
-      <div className="flex items-end space-x-2 h-48">
+      <div className="flex items-end space-x-4 h-72">
         {data.map((value, index) => {
           const heightPercent = (value / maxValue) * 100;
 
           return (
-            <div key={index} className="flex flex-col items-center justify-end w-6 h-full">
+            <div key={index} className="flex flex-col items-center justify-end w-8 h-full">
               {/* Label for January */}
               {index === 0 && (
-                <div className="text-xs text-gray-500 mb-1">
+                <div className="text-sm text-gray-500 mb-2">
                   {value}
                   {unit}
                 </div>
@@ -45,7 +45,7 @@ const BarChart: React.FC<BarChartProps> = ({ title, description, data, maxValue,
               />
 
               {/* X-axis label */}
-              <span className="text-xs mt-1">{MONTHS[index]}</span>
+              <span className="text-sm mt-2">{MONTHS[index]}</span>
             </div>
           );
         })}

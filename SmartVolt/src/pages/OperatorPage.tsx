@@ -5,17 +5,10 @@ import {
   EVCard,
   AddStationModal,
   DeactivationModal,
+  AddChargingSlotModal,
   CustomAreaChart,
 } from "../components";
-import {
-  ResponsiveContainer,
-  Area,
-  AreaChart,
-  CartesianGrid,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { FaCirclePlus } from "react-icons/fa6";
 
 type Station = {
   id: number;
@@ -27,12 +20,20 @@ type Station = {
 
 export default function OperatorPage() {
   const [stations, setStations] = useState<Station[]>([]);
+  const [usageData, setUsageData] = useState<any[]>([]);
+  const [energyData, setEnergyData] = useState<any[]>([]);
+  const [totalSessions, setTotalSessions] = useState(0);
+  const [totalEnergy, setTotalEnergy] = useState(0);
+  const [averageSessions, setAverageSessions] = useState(0);
+  const [averageEnergy, setAverageEnergy] = useState(0);
   const [filteredStations, setFilteredStations] = useState<Station[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isDeactivationModalOpen, setDeactivationModalOpen] = useState(false);
   const [isAddStationModalOpen, setAddStationModalOpen] = useState(false);
+  const [isAddChargingSlotModalOpen, setAddChargingSlotModalOpen] =
+    useState(false);
 
-  // Simulate API call
+  // Simulate API call to fetch stations
   useEffect(() => {
     const fetchStations = async () => {
       // Simulated delay
@@ -43,8 +44,19 @@ export default function OperatorPage() {
         id: index,
         title: `EV Station ${index + 1}`,
         address: `Address ${index + 1}, Springfield, IL`,
-        labels: [{ text: "Active", color: "bg-green-200 text-green-800" }],
+        labels: [
+          { text: "Active", color: "bg-green-200 text-green-800" },
+          { text: "2 Slots", color: "bg-blue-200 text-blue-800" },
+        ],
         actions: [
+          <button
+            key="add_slot"
+            onClick={() => setAddChargingSlotModalOpen(true)}
+            className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg flex items-center justify-center"
+          >
+            <FaCirclePlus className="mr-2" />
+            <span>Add Slot</span>
+          </button>,
           <button
             key="deactivate"
             onClick={() => setDeactivationModalOpen(true)}
@@ -60,6 +72,54 @@ export default function OperatorPage() {
     };
 
     fetchStations();
+  }, []);
+
+  // Simulate API call to fetch usage and energy data
+  useEffect(() => {
+    const fetchUsageData = async () => {
+      // Simulated delay
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      // Example data
+      const mockUsageData = Array.from({ length: 12 }, (_, index) => ({
+        name: `Month ${index + 1}`,
+        value: Math.floor(Math.random() * 1000),
+      }));
+
+      setUsageData(mockUsageData);
+      setTotalSessions(
+        mockUsageData.reduce((acc, data) => acc + data.value, 0)
+      );
+      setAverageSessions(
+        parseFloat(
+          (
+            mockUsageData.reduce((acc, data) => acc + data.value, 0) /
+            mockUsageData.length
+          ).toFixed(1)
+        )
+      );
+    };
+    const fetchEnergyData = async () => {
+      // Simulated delay
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      // Example data
+      const mockEnergyData = Array.from({ length: 12 }, (_, index) => ({
+        name: `Month ${index + 1}`,
+        value: Math.floor(Math.random() * 5000),
+      }));
+      setEnergyData(mockEnergyData);
+      setTotalEnergy(mockEnergyData.reduce((acc, data) => acc + data.value, 0));
+      setAverageEnergy(
+        parseFloat(
+          (
+            mockEnergyData.reduce((acc, data) => acc + data.value, 0) /
+            mockEnergyData.length
+          ).toFixed(2)
+        )
+      );
+    };
+    fetchUsageData();
+    fetchEnergyData();
   }, []);
 
   // Filter when search term changes
@@ -78,45 +138,21 @@ export default function OperatorPage() {
   };
 
   // Handle adding a new station
-  const handleAddStation = (stationData: {
-    name: string;
-    address: string;
-    speed: string;
-  }) => {
+  const handleAddStation = (stationData: { name: string; address: string }) => {
     // Logic to add a new charging station using the received data
     console.log("New charging station added:", stationData);
     setAddStationModalOpen(false);
   };
 
-  const data1 = [
-    { name: "Jan", value: 4000 },
-    { name: "Feb", value: 3000 },
-    { name: "Mar", value: 2000 },
-    { name: "Apr", value: 2780 },
-    { name: "May", value: 1890 },
-    { name: "Jun", value: 2390 },
-    { name: "Jul", value: 3490 },
-    { name: "Aug", value: 4000 },
-    { name: "Sep", value: 3000 },
-    { name: "Oct", value: 2000 },
-    { name: "Nov", value: 2780 },
-    { name: "Dec", value: 1890 },
-  ];
-
-  const data2 = [
-    { name: "Jan", value: 900 },
-    { name: "Feb", value: 1200 },
-    { name: "Mar", value: 800 },
-    { name: "Apr", value: 1500 },
-    { name: "May", value: 2000 },
-    { name: "Jun", value: 1300 },
-    { name: "Jul", value: 3000 },
-    { name: "Aug", value: 2300 },
-    { name: "Sep", value: 4000 },
-    { name: "Oct", value: 1800 },
-    { name: "Nov", value: 5000 },
-    { name: "Dec", value: 2500 },
-  ];
+  // Handle adding a new charging slot
+  const handleAddChargingSlot = (slotData: {
+    price: number;
+    speed: string;
+  }) => {
+    // Logic to add a new charging slot using the received data
+    console.log("New charging slot added:", slotData);
+    setAddChargingSlotModalOpen(false);
+  };
 
   return (
     <MainLayout>
@@ -165,11 +201,11 @@ export default function OperatorPage() {
           <div className="flex-1 flex flex-col">
             <div className="h-1/5 flex">
               <div className="flex-1 mr-5 rounded-2xl border-2 border-gray-200 flex flex-col items-center justify-center">
-                <span className="text-4xl font-bold">235</span>
+                <span className="text-4xl font-bold">{totalSessions}</span>
                 <span className="text-gray-500 text-xl">Total Sessions</span>
               </div>
               <div className="flex-1 ml-5 rounded-2xl border-2 border-gray-200 flex flex-col items-center justify-center">
-                <span className="text-4xl font-bold">53,600 kWh</span>
+                <span className="text-4xl font-bold">{totalEnergy} kWh</span>
                 <span className="text-gray-500 text-xl">
                   Total Energy Delivered
                 </span>
@@ -179,14 +215,11 @@ export default function OperatorPage() {
               <div className="flex-1 mr-2 flex flex-col">
                 <h2 className="text-2xl font-bold mb-4">Usage Overview</h2>
                 <div className="flex-1 rounded-md mb-4">
-                  <CustomAreaChart
-                    data={data1}
-                    dataKey="value"
-                  />
+                  <CustomAreaChart data={usageData} dataKey="value" />
                 </div>
                 <div className="flex justify-between text-lg">
                   <span className="text-gray-600">Average Sessions/Month</span>
-                  <span className="font-bold">20.2</span>
+                  <span className="font-bold">{averageSessions}</span>
                 </div>
                 <div className="flex justify-between text-lg mt-2">
                   <span className="text-gray-600">Average Stations</span>
@@ -196,48 +229,11 @@ export default function OperatorPage() {
               <div className="flex-1 ml-2 flex flex-col">
                 <h2 className="text-2xl font-bold mb-4">Energy Delivered</h2>
                 <div className="flex-1 rounded-md mb-4">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart
-                      data={data2}
-                      margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-                    >
-                      <defs>
-                        <linearGradient
-                          id="colorUv"
-                          x1="0"
-                          y1="0"
-                          x2="0"
-                          y2="1"
-                        >
-                          <stop
-                            offset="5%"
-                            stopColor="#8884d8"
-                            stopOpacity={0.8}
-                          />
-                          <stop
-                            offset="95%"
-                            stopColor="#8884d8"
-                            stopOpacity={0}
-                          />
-                        </linearGradient>
-                      </defs>
-                      <XAxis dataKey="name" />
-                      <YAxis width={45} />
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <Tooltip />
-                      <Area
-                        type="monotone"
-                        dataKey="value"
-                        stroke="#3e65aa"
-                        fillOpacity={1}
-                        fill="url(#colorUv)"
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
+                  <CustomAreaChart data={energyData} dataKey="value" />
                 </div>
                 <div className="flex justify-between text-lg">
                   <span className="text-gray-600">Average Energy/Month</span>
-                  <span className="font-bold">228 kWh</span>
+                  <span className="font-bold">{averageEnergy} kWh</span>
                 </div>
                 <div className="flex justify-between text-lg mt-2">
                   <span className="text-gray-600">Uptime</span>
@@ -257,6 +253,11 @@ export default function OperatorPage() {
         isOpen={isAddStationModalOpen}
         onClose={() => setAddStationModalOpen(false)}
         onConfirm={handleAddStation}
+      />
+      <AddChargingSlotModal
+        isOpen={isAddChargingSlotModalOpen}
+        onClose={() => setAddChargingSlotModalOpen(false)}
+        onConfirm={handleAddChargingSlot}
       />
     </MainLayout>
   );

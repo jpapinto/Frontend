@@ -6,13 +6,16 @@ export default function AppRoutes() {
     <Routes>
       {/* <Route path="/" element={<LandingPage />} /> */}
       <Route path="/" element={<ServiceStationsMapPage />} />
+      <Route path="/booking" element={<ServiceBookingPage />} />
+      <Route path="/payment" element={<ServicePaymentPage />} />
 
       {/* Service Routes Group */}
       <Route path="/service">
         <Route path="stations-map" element={<ServiceStationsMapPage />} />
         <Route path="history" element={<ServiceChargingHistoryPage />} />
-        <Route path="statistics" element={<ServiceStatisticsPage />} />
+        <Route path="account" element={<ServiceStatisticsPage />} />
         <Route path="unlock" element={<ServiceUnlockChargerPage />} />
+        <Route path="session" element={<ServiceChargingSessionPage />} />
       </Route>
 
       {/* Operator Route */}
