@@ -20,6 +20,8 @@ jobs:
         uses: pre-commit/action@v3.0.1
         with:
           extra_args: --hook-stage push
+          env:
+            SKIP: no-commit-to-branch
 
       - name: Build & push Frontend Docker image
         uses: docker/build-push-action@v4
