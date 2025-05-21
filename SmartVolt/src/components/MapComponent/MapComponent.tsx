@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import "leaflet.heat";
-// import { useAuth } from "../../contexts/AuthContext"; 
+// import { useAuth } from "../../contexts/AuthContext";
 import { getFormattedAddress } from "../../utils/geocode";
 
 declare module "leaflet" {
@@ -108,7 +108,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
   const handlePopupOpen = async (marker: CustomMarker) => {
     const alreadyLoaded = markerAddresses[marker.stationID];
     if (alreadyLoaded !== undefined) return; // Do nothing if already cached
-  
+
     try {
       const address = await getFormattedAddress(
         marker.latlng.latitude,
@@ -151,9 +151,9 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
       };
     }, [map]);
 
-    return null;   
+    return null;
   }
-  
+
 
   return (
     <MapContainer
@@ -171,7 +171,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
       {viewMode === "heatmap" && <HeatmapLayer markers={markers} />}
 
       {viewMode === "markers" &&
-        
+
         markers.map((marker, index) => (
           <Marker
             key={index}
@@ -198,7 +198,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
           </Marker>
         ))
       }
-    
+
     </MapContainer>
   );
 };

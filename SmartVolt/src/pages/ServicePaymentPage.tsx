@@ -106,7 +106,7 @@ export default function ServicePaymentPage() {
           />
 
           <SimpleButton text="Confirm Payment" onClick={handleConfirmPayment} />
-     
+
         </div>
       </div>
     </MainLayout>

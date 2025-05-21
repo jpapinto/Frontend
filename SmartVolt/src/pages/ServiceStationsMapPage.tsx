@@ -10,7 +10,7 @@ export default function ServiceStationsMapPage() {
     Medium: "Medium charging stations - between 7kW and 22kW",
     Fast: "Fast charging stations - above 22kW",
   });
-  
+
   const [selectedCategoriesTitles, setSelectedCategoriesTitles] = useState<string[]>(
   localStorage.getItem("selectedCategories")
     ? JSON.parse(localStorage.getItem("selectedCategories") || "[]")
