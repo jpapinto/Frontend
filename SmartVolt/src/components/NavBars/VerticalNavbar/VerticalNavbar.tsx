@@ -22,14 +22,14 @@ interface NavbarProps {
 
 const VerticalNavbar: React.FC<NavbarProps> = ({ items, backgroundColor }) => {
   const location = useLocation();
-  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [_, setIsLogoutModalOpen] = useState(false);
   // const { logout } = useAuth();
 
   const defaultBackgroundColor = 'bg-blue-darker';
   const color = backgroundColor || defaultBackgroundColor;
 
   return (
-      <div className={`h-screen ${color} p-2 flex flex-col py-4 rounded-tr-2xl`}>
+      <div className={`h-screen ${color} w-16 md:w-40 transition-all duration-300 p-2 flex flex-col py-4 rounded-tr-2xl`}>
         <div className='flex flex-col gap-2 flex-grow py-2'>
           {items.map(item => (
             <NavButton

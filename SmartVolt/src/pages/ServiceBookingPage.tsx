@@ -4,10 +4,64 @@ import { MainLayout, EVStationDetails, ScrollableOptionGrid, SimpleButton, Confi
 
 export default function ServiceBookingPage() {
   const navigate = useNavigate();
+
   const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
   const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
+  const [selectedChargingSpeed, setSelectedChargingSpeed] = useState("Slow");
+
   const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
+
+  const stationName = "Central Plaza Charging Station";
+  const address = "123 Main St, Springfield, IL";
+  
+  const chargingSpeeds = [
+    { label: "Slow", power: "15 kW" },
+    { label: "Medium", power: "30 kW" },
+    { label: "Fast", power: "50 kW" },
+  ];
+
+  const slotButtonsPerSpeed: Record<string, { firstLine: string; secondLine: boolean }[]> = {
+    "Slow": [
+      { firstLine: "9:00 AM", secondLine: true },
+      { firstLine: "10:00 AM", secondLine: true },
+      { firstLine: "11:00 AM", secondLine: false },
+      { firstLine: "12:00 PM", secondLine: true },
+      { firstLine: "1:00 PM", secondLine: false },
+      { firstLine: "2:00 PM", secondLine: true },
+      { firstLine: "3:00 PM", secondLine: false },
+      { firstLine: "4:00 PM", secondLine: true },
+      { firstLine: "5:00 PM", secondLine: false },
+    ],
+    "Medium": [
+      { firstLine: "9:00 AM", secondLine: false },
+      { firstLine: "9:30 AM", secondLine: true },
+      { firstLine: "10:00 AM", secondLine: true },
+      { firstLine: "10:30 AM", secondLine: false },
+      { firstLine: "11:00 AM", secondLine: true },
+      { firstLine: "11:30 AM", secondLine: false },
+      { firstLine: "12:00 PM", secondLine: false },
+      { firstLine: "12:30 PM", secondLine: false },
+      { firstLine: "1:00 PM", secondLine: true },
+      { firstLine: "1:30 PM", secondLine: false },
+      { firstLine: "2:00 PM", secondLine: true },
+      { firstLine: "2:30 PM", secondLine: false },
+    ],
+    "Fast": [
+      { firstLine: "9:00 AM", secondLine: false },
+      { firstLine: "11:00 AM", secondLine: true },
+      { firstLine: "1:00 PM", secondLine: true },
+      { firstLine: "3:00 PM", secondLine: false },
+      { firstLine: "5:00 PM", secondLine: false },
+      { firstLine: "7:00 PM", secondLine: true },
+      { firstLine: "9:00 PM", secondLine: false },
+      { firstLine: "11:00 PM", secondLine: true },
+      { firstLine: "1:00 AM", secondLine: false },
+      { firstLine: "3:00 AM", secondLine: true },
+    ],
+  };
+
+  const slotButtons = slotButtonsPerSpeed[selectedChargingSpeed] || [];
 
   const dateButtons = [
     { firstLine: "Monday", secondLine: "May 12" },
@@ -30,28 +84,6 @@ export default function ServiceBookingPage() {
     { firstLine: "Thursday", secondLine: "May 29" },
   ];
 
-  const slotButtons = [
-    { firstLine: "9:00 AM", secondLine: true },
-    { firstLine: "9:30 AM", secondLine: true },
-    { firstLine: "10:00 AM", secondLine: false },
-    { firstLine: "10:30 AM", secondLine: true },
-    { firstLine: "11:00 AM", secondLine: false },
-    { firstLine: "11:30 AM", secondLine: true },
-    { firstLine: "12:00 PM", secondLine: true },
-    { firstLine: "12:30 PM", secondLine: false },
-    { firstLine: "1:00 PM", secondLine: true },
-    { firstLine: "1:30 PM", secondLine: false },
-    { firstLine: "2:00 PM", secondLine: true },
-    { firstLine: "2:30 PM", secondLine: false },
-    { firstLine: "3:00 PM", secondLine: true },
-    { firstLine: "3:30 PM", secondLine: false },
-    { firstLine: "4:00 PM", secondLine: false },
-    { firstLine: "4:30 PM", secondLine: true },
-    { firstLine: "5:00 PM", secondLine: true },
-    { firstLine: "5:30 PM", secondLine: false },
-    { firstLine: "6:00 PM", secondLine: true },
-  ];
-
   const handleConfirmBooking = () => {
     if (selectedDateIndex === null || selectedSlotIndex === null) {
       setIsWarningModalOpen(true);
@@ -59,10 +91,6 @@ export default function ServiceBookingPage() {
     }
     setIsConfirmationModalOpen(true);
   };
-
-  const handleCloseWarningModal = () => setIsWarningModalOpen(false);
-  const handleCloseConfirmationModal = () => setIsConfirmationModalOpen(false);
-
 
   const handleFinalConfirmation = () => {
     const selectedDate = dateButtons[selectedDateIndex!];
@@ -73,6 +101,10 @@ export default function ServiceBookingPage() {
     navigate("/payment");
   };
 
+  const handleCloseWarningModal = () => setIsWarningModalOpen(false);
+  const handleCloseConfirmationModal = () => setIsConfirmationModalOpen(false);
+
+
   return (
     <>
 
@@ -81,10 +113,11 @@ export default function ServiceBookingPage() {
         {/* Left Column */}
         <div>
           <EVStationDetails
-            stationName="Central Plaza Charging Station"
-            chargingSpeed="Fast"
-            power="50 kW"
-            address="123 Main St, Springfield, IL"
+            stationName={stationName}
+            chargingSpeeds={chargingSpeeds}
+            selectedChargingSpeed={selectedChargingSpeed}
+            setSelectedChargingSpeed={setSelectedChargingSpeed}
+            address={address}
           />
           <div className="mt-12">
             <ScrollableOptionGrid

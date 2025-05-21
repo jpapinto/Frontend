@@ -14,41 +14,38 @@ export default function ServiceStatisticsPage() {
   const totalSpent = 23456
 
   return (
-    <>
-      <MainLayout>
-        <div className="grid grid-cols-12 gap-8 mx-16 min-h-screen mt-6">
-          {/* Left Section - 6/12 width */}
-          <div className="col-span-7 mt-6 flex flex-col items-center">
-            <BarChart
-                title="Energy Consumption (kWh)"
-                description="Track your energy usage month by month"
-                data={energyData}
-                maxValue={maxEnergy}
-                unit="kWh"
-            />
+    <MainLayout>
+      <div className="grid grid-cols-12 gap-8 mx-16 min-h-screen mt-6">
+        {/* Left Section - 6/12 width */}
+        <div className="col-span-7 mt-6 flex flex-col items-center">
+          <BarChart
+              title="Energy Consumption (kWh)"
+              description="Track your energy usage month by month"
+              data={energyData}
+              maxValue={maxEnergy}
+              unit="kWh"
+          />
 
-            <BarChart
-                title="Spending (€)"
-                description="Track your spending usage month by month"
-                data={spendingData}
-                maxValue={maxSpending}
-                unit="€"
-            />
-          </div>
-
-          {/* Right Section - 5/12 width */}
-          <div className="col-span-5 flex flex-col items-center">
-
-            <ProfileDetails
-                name={name}
-                email={email}
-                totalEnergy={totalEnergy}
-                totalSpent={totalSpent}
-                />
-          </div>
+          <BarChart
+              title="Spending (€)"
+              description="Track your spending usage month by month"
+              data={spendingData}
+              maxValue={maxSpending}
+              unit="€"
+          />
         </div>
-      </MainLayout>
 
-    </>
+        {/* Right Section - 5/12 width */}
+        <div className="col-span-5 flex flex-col items-center">
+
+          <ProfileDetails
+              name={name}
+              email={email}
+              totalEnergy={totalEnergy}
+              totalSpent={totalSpent}
+              />
+        </div>
+      </div>
+    </MainLayout>
   );
 }
