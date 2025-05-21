@@ -43,7 +43,7 @@ time_id: string;
 interface IncidentMapResponse {
 incident_id: string;
 photo_id: string;
-centroid_latitude: number; 
+centroid_latitude: number;
 centroid_longitude: number;
 main_category: string;
 }
@@ -77,5 +77,5 @@ export type {
   OrganizationCategoriesResponse,
   OccurrenceIdResponse,
   OccurrenceDetailsResponse,
-  
+
 };
