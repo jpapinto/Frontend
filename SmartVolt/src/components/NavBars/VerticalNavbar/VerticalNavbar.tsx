@@ -22,7 +22,7 @@ interface NavbarProps {
 
 const VerticalNavbar: React.FC<NavbarProps> = ({ items, backgroundColor }) => {
   const location = useLocation();
-  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [setIsLogoutModalOpen] = useState(false);
   // const { logout } = useAuth();
 
   const defaultBackgroundColor = 'bg-blue-darker';
