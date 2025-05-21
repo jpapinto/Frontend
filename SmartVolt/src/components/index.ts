@@ -23,7 +23,12 @@ export { default as ChargingDetails } from "./ChargingDetails/ChargingDetails";
 export { default as CompletePayment } from "./CompletePayment/CompletePayment";
 export { default as SearchBar } from "./SearchBar/SearchBar";
 export { default as EVCard } from "./EVCard/EVCard";
-export { default as ActionConfirmationModal } from "./Modals/ActionConfirmationModal";
+export { default as ActionModal } from "./Modals/ActionModal";
+export { default as AddStationModal } from "./Modals/AddStationModal";
+export { default as DeactivationModal } from "./Modals/DeactivationModal";
+export { default as AddChargingSlotModal } from "./Modals/AddChargingSlotModal";
 export { default as ProgressBar } from "./ProgressBar/ProgressBar";
 export { default as BarChart } from "./BarChart/BarChart";
 export { default as ProfileDetails } from "./ProfileDetails/ProfileDetails";
+
+export { default as CustomAreaChart } from "./Charts/CustomAreaChart";

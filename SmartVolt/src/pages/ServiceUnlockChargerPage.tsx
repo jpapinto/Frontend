@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { MainLayout, SearchBar, EVCard, ActionConfirmationModal } from "../components";
+import { MainLayout, SearchBar, EVCard, ActionModal } from "../components";
 import unlockImage from "../assets/images/unlock.png";
 
 type Station = {
@@ -16,7 +16,7 @@ export default function ServiceUnlockChargerPage() {
   const [stations, setStations] = useState<Station[]>([]);
   const [filteredStations, setFilteredStations] = useState<Station[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [isActionConfirmationModalOpen, setActionConfirmationModalOpen] =
+  const [isActionModalOpen, setActionModalOpen] =
     useState(false);
 
   // Simulate API call
@@ -33,11 +33,11 @@ export default function ServiceUnlockChargerPage() {
         labels: [{ text: "10:00 AM", color: "bg-green-200 text-green-800" }],
         actions: [
           <button
-            key="deactivate"
-            onClick={() => setActionConfirmationModalOpen(true)}
+            key="unlock"
+            onClick={() => setActionModalOpen(true)}
             className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg"
           >
-            Deactivate
+            Unlock
           </button>,
         ],
       }));
@@ -61,7 +61,7 @@ export default function ServiceUnlockChargerPage() {
   const handleConfirm = () => {
     // Logic to unlock the charger
     console.log("Charger unlocked");
-    setActionConfirmationModalOpen(false);
+    setActionModalOpen(false);
     navigate("/service/session");
   };
 
@@ -102,15 +102,15 @@ export default function ServiceUnlockChargerPage() {
             />
           </div>
         </div>
-        <ActionConfirmationModal
-          isOpen={isActionConfirmationModalOpen}
+        <ActionModal
+          isOpen={isActionModalOpen}
           title="Unlock EV Charging Station Slot"
           message="Are you sure you want to unlock this charging station slot?"
-          onCancel={() => setActionConfirmationModalOpen(false)}
+          onCancel={() => setActionModalOpen(false)}
           actions={
             <>
               <button
-                onClick={() => setActionConfirmationModalOpen(false)}
+                onClick={() => setActionModalOpen(false)}
                 className="cursor-pointer px-4 py-2 bg-gray-200 text-gray-800 text-lg rounded-md hover:bg-gray-300"
               >
                 Cancel
