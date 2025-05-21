@@ -25,3 +25,5 @@ export { default as SearchBar } from "./SearchBar/SearchBar";
 export { default as EVCard } from "./EVCard/EVCard";
 export { default as ActionConfirmationModal } from "./Modals/ActionConfirmationModal";
 export { default as ProgressBar } from "./ProgressBar/ProgressBar";
+export { default as BarChart } from "./BarChart/BarChart";
+export { default as ProfileDetails } from "./ProfileDetails/ProfileDetails";
