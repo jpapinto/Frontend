@@ -1,5 +1,5 @@
 import { Route, Routes } from "react-router-dom";
-import { LandingPage, ServicePaymentPage, ServiceBookingPage, ServiceStatisticsPage, ServiceChargingHistoryPage, ServiceStationsMapPage, ServiceUnlockChargerPage, ServiceChargingSessionPage } from "../pages";
+import { LandingPage, ServicePaymentPage, ServiceBookingPage, ServiceStatisticsPage, ServiceChargingHistoryPage, ServiceStationsMapPage, ServiceUnlockChargerPage, ServiceChargingSessionPage, OperatorPage } from "../pages";
 
 export default function AppRoutes() {
   return (
@@ -17,6 +17,9 @@ export default function AppRoutes() {
         <Route path="unlock" element={<ServiceUnlockChargerPage />} />
         <Route path="session" element={<ServiceChargingSessionPage />} />
       </Route>
+
+      {/* Operator Route */}
+      <Route path="/operator" element={<OperatorPage />} />
 
     </Routes>
   );
