@@ -62,7 +62,7 @@ export default function ServiceBookingPage() {
 
   const handleCloseWarningModal = () => setIsWarningModalOpen(false);
   const handleCloseConfirmationModal = () => setIsConfirmationModalOpen(false);
-  
+
 
   const handleFinalConfirmation = () => {
     const selectedDate = dateButtons[selectedDateIndex!];

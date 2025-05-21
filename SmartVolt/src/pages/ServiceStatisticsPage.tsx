@@ -38,7 +38,7 @@ export default function ServiceStatisticsPage() {
 
           {/* Right Section - 5/12 width */}
           <div className="col-span-5 flex flex-col items-center">
-            
+
             <ProfileDetails
                 name={name}
                 email={email}
