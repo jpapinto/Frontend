@@ -1,11 +1,35 @@
+import {
+  Header,
+  Footer,
+  HomeSection,
+  ServiceSection,
+  EcosystemSection,
+  PerformanceSection,
+} from "../components";
+
 export default function LandingPage() {
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-white">
-      <h1 className="text-4xl font-bold mb-4">Welcome to SmartVolt</h1>
-      <p className="text-lg mb-8">Your smart energy management solution.</p>
-      <button className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
-        Get Started
-      </button>
+    <div className="flex flex-col min-h-screen">
+      <Header />
+
+      <main className="flex-grow">
+        <div className="transform origin-top">
+          <section id="home">
+            <HomeSection />
+          </section>
+          <section id="service">
+            <ServiceSection />
+          </section>
+          <section id="feature">
+            <EcosystemSection />
+          </section>
+          <section id="product">
+            <PerformanceSection />
+          </section>
+          <section id="security"></section>
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 }

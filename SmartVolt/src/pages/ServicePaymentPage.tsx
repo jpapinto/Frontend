@@ -1,0 +1,135 @@
+import { useState } from "react";
+import { MainLayout, PaymentDetails, CompletePayment, SimpleButton, ConfirmationModal, WarningModal } from "../components";
+
+function isValidExpirationDate(value: string): boolean {
+  const match = value.match(/^(0[1-9]|1[0-2])\/\d{2}$/);
+  if (!match) return false;
+
+  const [month, year] = value.split("/").map(Number);
+  const currentDate = new Date();
+  const currentYear = currentDate.getFullYear() % 100; // YY format
+  const currentMonth = currentDate.getMonth() + 1;
+
+  return year > currentYear || (year === currentYear && month >= currentMonth);
+}
+
+
+export default function ServicePaymentPage() {
+  const [cardNumber, setCardNumber] = useState<string>("");
+  const [expirationDate, setExpirationDate] = useState<string>("");
+  const [cvc, setCvc] = useState<string>("");
+
+  const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
+  const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
+  const [warningMessage, setWarningMessage] = useState("Please fill in all payment details before confirming.");
+
+  const handleConfirmPayment = () => {
+    const cleanCardNumber = cardNumber.replace(/\s/g, "");
+    const cardValid = /^\d{16}$/.test(cleanCardNumber);
+    const expValid = isValidExpirationDate(expirationDate);
+    const cvcValid = /^\d{3}$/.test(cvc);
+
+    if (!cardNumber || !expirationDate || !cvc) {
+      setWarningMessage("Please fill in all payment details before confirming.");
+      setIsWarningModalOpen(true);
+      return;
+    }
+
+    if (!cardValid) {
+      setWarningMessage("Card Number must have exactly 16 digits.");
+      setIsWarningModalOpen(true);
+      return;
+    }
+
+    if (!expValid) {
+      setWarningMessage("Expiration Date must be valid and in MM/YY format.");
+      setIsWarningModalOpen(true);
+      return;
+    }
+
+    if (!cvcValid) {
+      setWarningMessage("CVC must be exactly 3 digits.");
+      setIsWarningModalOpen(true);
+      return;
+    }
+
+    setIsConfirmationModalOpen(true);
+  };
+
+
+  const handleCloseWarningModal = () => setIsWarningModalOpen(false);
+  const handleCloseConfirmationModal = () => setIsConfirmationModalOpen(false);
+
+  const handleFinalConfirmation = () => {
+    const userData = {
+      cardNumber,
+      expirationDate,
+      cvc,
+    };
+    console.log("Payment confirmed with data:", userData);
+    // Here you can add the logic to process the payment
+    setIsConfirmationModalOpen(false);
+  };
+
+  return (
+    <>
+
+    <MainLayout>
+      <div className="grid grid-cols-12 gap-8 mx-16 min-h-screen">
+        {/* Left Section - 6/12 width */}
+        <div className="col-span-6 mt-6">
+          <PaymentDetails
+            title="Details"
+            stationName="Central Plaza Charging Station"
+            date="April 10, 2024, 10:00 AM"
+            power={50}
+            duration={30}
+            pricePerkWh={0.25}
+          />
+        </div>
+
+        {/* Vertical Divider */}
+        <div className="col-span-1 flex justify-center">
+          <div className="border-l border-gray-300 rounded-full h-full"></div>
+        </div>
+
+        {/* Right Section - 5/12 width */}
+        <div className="col-span-5 flex flex-col items-center mt-6 space-y-6">
+          {/* CompletePayment component goes here */}
+          <CompletePayment
+            cardNumber={cardNumber}
+            expirationDate={expirationDate}
+            cvc={cvc}
+            setCardNumber={setCardNumber}
+            setExpirationDate={setExpirationDate}
+            setCvc={setCvc}
+          />
+
+          <SimpleButton text="Confirm Payment" onClick={handleConfirmPayment} />
+
+        </div>
+      </div>
+    </MainLayout>
+
+    {/* Render warning modal */}
+    {isWarningModalOpen && (
+      <WarningModal
+        isOpen={isWarningModalOpen}
+        message={warningMessage}
+        onClose={handleCloseWarningModal}
+      />
+    )}
+
+    {/* Render confirmation modal */}
+    {isConfirmationModalOpen && cardNumber !== null && expirationDate !== null && cvc !== null && (
+    <ConfirmationModal
+        isOpen={isConfirmationModalOpen}
+        message={`Confirm payment?`}
+        onConfirm={handleFinalConfirmation}
+        onCancel={handleCloseConfirmationModal}
+    />
+    )}
+    </>
+
+  );
+}

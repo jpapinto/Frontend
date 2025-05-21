@@ -1,1 +1,17 @@
+:root {
+    --blue-primary: #3e65aa;
+    --blue-primary-hover: #254885;
+    --blue-darker: #232f3b;
+    --green-primary: #31ab77;
+    --green-primary-hover: #21865b;
+}
+
 @import "tailwindcss";
+
+@theme {
+    --color-blue-primary: var(--blue-primary);
+    --color-blue-primary-hover: var(--blue-primary-hover);
+    --color-blue-darker: var(--blue-darker);
+    --color-green-primary: var(--green-primary);
+    --color-green-primary-hover: var(--green-primary-hover);
+  }
