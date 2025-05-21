@@ -19,7 +19,11 @@ export { default as ConfirmationModal } from "./ConfirmationModal/ConfirmationMo
 export { default as WarningModal } from "./WarningModal/WarningModal";
 export { default as Modal } from "./Modal/Modal";
 export { default as PaymentDetails } from "./PaymentDetails/PaymentDetails";
+export { default as ChargingDetails } from "./ChargingDetails/ChargingDetails";
 export { default as CompletePayment } from "./CompletePayment/CompletePayment";
 export { default as SearchBar } from "./SearchBar/SearchBar";
 export { default as EVCard } from "./EVCard/EVCard";
 export { default as ActionModal } from "./Modals/ActionModal";
+export { default as ProgressBar } from "./ProgressBar/ProgressBar";
+export { default as BarChart } from "./BarChart/BarChart";
+export { default as ProfileDetails } from "./ProfileDetails/ProfileDetails";
