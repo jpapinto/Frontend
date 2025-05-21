@@ -17,11 +17,7 @@ jobs:
           fetch-depth: 0
 
       - name: Pre Commit Hook (pre-commit validation)
-        uses: pre-commit/action@v4
-        with:
-          extra_args: '--all-files'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: pre-commit/action@v3.0.1
 
       - name: Build & push Frontend Docker image
         uses: docker/build-push-action@v4
