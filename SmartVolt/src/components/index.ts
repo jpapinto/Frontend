@@ -22,4 +22,4 @@ export { default as PaymentDetails } from "./PaymentDetails/PaymentDetails";
 export { default as CompletePayment } from "./CompletePayment/CompletePayment";
 export { default as SearchBar } from "./SearchBar/SearchBar";
 export { default as EVCard } from "./EVCard/EVCard";
-export { default as ActionConfirmationModal } from "./Modals/ActionConfirmationModal";
+export { default as ActionModal } from "./Modals/ActionModal";
