@@ -1,0 +1,55 @@
+import { useState } from "react";
+import { MainLayout, ChargingDetails, CompletePayment, SimpleButton, WarningModal } from "../components";
+import unlockImage from "../assets/images/unlock.png";
+
+export default function ServiceChargingSessionPage() {
+    const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
+    const [warningMessage, setWarningMessage] = useState("Please fill in all payment details before confirming.");
+
+    const handleCloseWarningModal = () => setIsWarningModalOpen(false);
+
+    return (
+        <>
+
+        <MainLayout>
+            <div className="grid grid-cols-12 gap-8 mx-16 min-h-screen">
+                {/* Left Section - 6/12 width */}
+                <div className="col-span-6 mt-6">
+                    <ChargingDetails
+                        title="Charging Session"
+                        stationName="Central Plaza Charging Station"
+                        startTime="April 10, 2024, 10:00 AM"
+                        elapsedTime="00:25:45"
+                        totalDuration="00:30:00"
+                        energyDelivered="14.2"
+                    />
+                </div>
+
+                {/* Vertical Divider */}
+                <div className="col-span-1 flex justify-center">
+                    <div className="border-l border-gray-300 rounded-full h-full"></div>
+                </div>
+
+                {/* Right Section - 5/12 width */}
+                <div className="col-span-5 flex flex-col items-center mt-6 space-y-6">
+                    <img
+                        src={unlockImage}
+                        alt="Placeholder"
+                        className="max-w-[75%] max-h-[75%] object-contain"
+                    />
+                </div>
+            </div>
+        </MainLayout>
+
+        {/* Render warning modal */}
+        {isWarningModalOpen && (
+        <WarningModal
+            isOpen={isWarningModalOpen}
+            message={warningMessage}
+            onClose={handleCloseWarningModal}
+        />
+        )}
+
+        </>
+    );
+}

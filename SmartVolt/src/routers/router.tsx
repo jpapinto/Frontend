@@ -1,11 +1,11 @@
 import { Route, Routes } from "react-router-dom";
-import { LandingPage, ServicePaymentPage, ServiceBookingPage, ServiceChargingHistoryPage, ServiceStationsMapPage, ServiceUnlockChargerPage } from "../pages";
+import { LandingPage, ServicePaymentPage, ServiceBookingPage, ServiceChargingHistoryPage, ServiceStationsMapPage, ServiceUnlockChargerPage, ServiceChargingSessionPage } from "../pages";
 
 export default function AppRoutes() {
   return (
     <Routes>
       {/* <Route path="/" element={<LandingPage />} /> */}
-      <Route path="/" element={<ServicePaymentPage />} />
+      <Route path="/" element={<ServiceChargingSessionPage />} />
 
       {/* Service Routes Group */}
       <Route path="/service">
