@@ -19,7 +19,7 @@ jobs:
       - name: Pre Commit Hook (pre-commit validation)
         uses: pre-commit/action@v4
         with:
-          extra_args: ['--all-files']
+          extra_args: '--all-files'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
