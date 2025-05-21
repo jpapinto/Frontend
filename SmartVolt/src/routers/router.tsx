@@ -9,6 +9,7 @@ export default function AppRoutes() {
 
       {/* Service Routes Group */}
       <Route path="/service">
+        <Route path="stations-map" element={<ServiceStationsMapPage />} />
         <Route path="history" element={<ServiceChargingHistoryPage />} />
         <Route path="unlock" element={<ServiceUnlockChargerPage />} />
       </Route>
