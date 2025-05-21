@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import { MainLayout, SearchBar, EVCard, ActionConfirmationModal } from "../components";
 import unlockImage from "../assets/images/unlock.png";
 
@@ -11,6 +12,7 @@ type Station = {
 };
 
 export default function ServiceUnlockChargerPage() {
+  const navigate = useNavigate();
   const [stations, setStations] = useState<Station[]>([]);
   const [filteredStations, setFilteredStations] = useState<Station[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -60,6 +62,7 @@ export default function ServiceUnlockChargerPage() {
     // Logic to unlock the charger
     console.log("Charger unlocked");
     setActionConfirmationModalOpen(false);
+    navigate("/service/session");
   };
 
   return (

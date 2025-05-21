@@ -16,7 +16,7 @@ export default function ServiceChargingSessionPage() {
     "Charging Completed."
   );
 
-  const elapsedTime = "00:32:45";
+  const elapsedTime = "00:22:45";
   const totalDuration = "00:30:00";
 
   useEffect(() => {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { MainLayout, PaymentDetails, CompletePayment, SimpleButton, ConfirmationModal, WarningModal } from "../components";
 
 function isValidExpirationDate(value: string): boolean {
@@ -15,6 +16,7 @@ function isValidExpirationDate(value: string): boolean {
 
 
 export default function ServicePaymentPage() {
+  const navigate = useNavigate();
   const [cardNumber, setCardNumber] = useState<string>("");
   const [expirationDate, setExpirationDate] = useState<string>("");
   const [cvc, setCvc] = useState<string>("");
@@ -69,6 +71,7 @@ export default function ServicePaymentPage() {
     console.log("Payment confirmed with data:", userData);
     // Here you can add the logic to process the payment
     setIsConfirmationModalOpen(false);
+    navigate("/service/unlock");
   };
 
   return (

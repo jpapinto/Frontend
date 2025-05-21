@@ -10,41 +10,41 @@ interface ProfileDetailsProps {
 
 const ProfileDetails: React.FC<ProfileDetailsProps> = ({ name, email, totalEnergy, totalSpent }) => {
   return (
-    <div className="max-w-2xl w-full p-10 bg-white rounded-xl shadow-lg space-y-10">
+    <div className="max-w-4xl w-full p-14 bg-white rounded-2xl space-y-12">
       {/* Header */}
       <div>
-        <div className="flex items-center gap-3">
-          <FiUser className="w-10 h-10" />
-          <h1 className="text-3xl font-bold">Profile</h1>
+        <div className="flex items-center gap-4">
+          <FiUser className="w-12 h-12 text-gray-800" />
+          <h1 className="text-4xl font-bold">Profile</h1>
         </div>
-        <hr className="w-full border-t-4 border-gray-300 mt-3 rounded-full" />
+        <hr className="w-full border-t-4 border-gray-300 mt-4 rounded-full" />
       </div>
 
       {/* Account Info */}
       <div>
-        <h2 className="text-2xl font-semibold text-gray-800 mb-4">Account Information</h2>
-        <div className="mb-4">
-          <p className="text-xl font-semibold text-gray-700">Name</p>
-          <p className="text-lg">{name}</p>
+        <h2 className="text-3xl font-semibold text-gray-800 mb-6">Account Information</h2>
+        <div className="mb-6">
+          <p className="text-2xl font-semibold text-gray-700">Name</p>
+          <p className="text-xl">{name}</p>
         </div>
-        <hr className="border-gray-200 my-4" />
+        <hr className="border-gray-300 my-6" />
         <div>
-          <p className="text-xl font-semibold text-gray-700">Email</p>
-          <p className="text-lg">{email}</p>
+          <p className="text-2xl font-semibold text-gray-700">Email</p>
+          <p className="text-xl">{email}</p>
         </div>
       </div>
 
       {/* Personal Info */}
       <div>
-        <h2 className="text-2xl font-semibold text-gray-800 mb-4">Personal Information</h2>
-        <div className="mb-4">
-          <p className="text-xl font-semibold text-gray-700">Total Energy Consumption</p>
-          <p className="text-lg">{totalEnergy} kWh</p>
+        <h2 className="text-3xl font-semibold text-gray-800 mb-6">Personal Information</h2>
+        <div className="mb-6">
+          <p className="text-2xl font-semibold text-gray-700">Total Energy Consumption</p>
+          <p className="text-xl">{totalEnergy} kWh</p>
         </div>
-        <hr className="border-gray-200 my-4" />
+        <hr className="border-gray-300 my-6" />
         <div>
-          <p className="text-xl font-semibold text-gray-700">Total Money Spent</p>
-          <p className="text-lg">{totalSpent}€</p>
+          <p className="text-2xl font-semibold text-gray-700">Total Money Spent</p>
+          <p className="text-xl">{totalSpent}€</p>
         </div>
       </div>
     </div>

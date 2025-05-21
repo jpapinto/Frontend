@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { MainLayout, EVStationDetails, ScrollableOptionGrid, SimpleButton, ConfirmationModal, WarningModal  } from "../components";
 
 export default function ServiceBookingPage() {
+  const navigate = useNavigate();
   const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
   const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
   const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
@@ -60,6 +62,7 @@ export default function ServiceBookingPage() {
 
   const handleCloseWarningModal = () => setIsWarningModalOpen(false);
   const handleCloseConfirmationModal = () => setIsConfirmationModalOpen(false);
+  
 
   const handleFinalConfirmation = () => {
     const selectedDate = dateButtons[selectedDateIndex!];
@@ -67,6 +70,7 @@ export default function ServiceBookingPage() {
 
     console.log(`Booking confirmed for ${selectedDate.firstLine} ${selectedDate.secondLine} at ${selectedSlot.firstLine}`);
     setIsConfirmationModalOpen(false);
+    navigate("/payment");
   };
 
   return (

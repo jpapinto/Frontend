@@ -16,9 +16,9 @@ export default function ServiceStatisticsPage() {
   return (
     <>
       <MainLayout>
-        <div className="grid grid-cols-12 gap-8 mx-16 min-h-screen">
+        <div className="grid grid-cols-12 gap-8 mx-16 min-h-screen mt-6">
           {/* Left Section - 6/12 width */}
-          <div className="col-span-6 mt-6 flex flex-col items-center">
+          <div className="col-span-7 mt-6 flex flex-col items-center">
             <BarChart
                 title="Energy Consumption (kWh)"
                 description="Track your energy usage month by month"
@@ -37,7 +37,7 @@ export default function ServiceStatisticsPage() {
           </div>
 
           {/* Right Section - 5/12 width */}
-          <div className="col-span-6 flex flex-col items-center">
+          <div className="col-span-5 flex flex-col items-center">
             
             <ProfileDetails
                 name={name}
