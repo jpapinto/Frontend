@@ -7,12 +7,14 @@ on:
     branches: [dev]
 
 jobs:
-  deploy-stage:
+  commit-stage:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Build Frontend Docker image (Smoke Tests)
         with:
