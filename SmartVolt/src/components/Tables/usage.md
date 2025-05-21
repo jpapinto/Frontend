@@ -78,10 +78,9 @@ const App: React.FC = () => {
             <SimpleTable columns={columns} rows={rows} onSort={handleSort} />
           </div>
         </div>
-      </div> 
+      </div>
   );
 };
 
 export default App;
 ```
-

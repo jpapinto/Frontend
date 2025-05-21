@@ -180,13 +180,13 @@ const getIncidentsMap = async (
 ) => {
   try {
     const params = new URLSearchParams();
-    
+
     category_list.forEach((category) => {
       params.append("category_list", category);
     });
 
     const response = await axiosInstance.get<IncidentMapResponse[]>(
-      `/incidents/map?${params.toString()}`, 
+      `/incidents/map?${params.toString()}`,
       {
         headers: {
           Accept: 'application/json',
@@ -253,7 +253,7 @@ const updateIncidentStatus = async (
   try {
     const response = await axiosInstance.patch(
       `/incidents/${incident_id}/status`,
-      status, 
+      status,
       {
         headers: {
           Accept: 'application/json',

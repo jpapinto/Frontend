@@ -53,7 +53,7 @@ const CheckboxFilter: React.FC<CheckboxFilterProps> = ({
             setExpanded(true); // Only expand if currently collapsed
             localStorage.setItem("FiltersExpanded", "true");
           }
-      }}      
+      }}
       className={`rounded-lg shadow-md p-4 bg-white transition-all duration-300
         ${expanded ? "w-full sm:w-64" : "w-min cursor-pointer"}`}
       style={{ height }}
@@ -61,7 +61,7 @@ const CheckboxFilter: React.FC<CheckboxFilterProps> = ({
       <div className="flex justify-between items-center">
         {expanded && <span className="text-lg font-bold">{ "Filter by" }</span>}
         <button
-          onClick={() => 
+          onClick={() =>
             {
               setExpanded(!expanded)
               localStorage.setItem("FiltersExpanded", (!expanded).toString());
