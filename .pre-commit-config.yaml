@@ -18,3 +18,4 @@ repos:
       - id: no-commit-to-branch       # Prevent commits to specific branches
         name: No Commit to "main" or "dev"
         args: ['--branch', 'main', '--branch', 'dev']
+        stages: [push]                # Restrict the hook to push events only
