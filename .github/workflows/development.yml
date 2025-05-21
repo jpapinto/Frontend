@@ -18,6 +18,9 @@ jobs:
 
       - name: Pre Commit Hook (pre-commit validation)
         uses: pre-commit/action@v3.0.1 # ignores on brach hook
+        with:
+          extra_args: --hook-stage push
+
 
       - name: Build & push Frontend Docker image
         uses: docker/build-push-action@v4
