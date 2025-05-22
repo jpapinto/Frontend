@@ -9,6 +9,9 @@ import {
   CustomAreaChart,
 } from "../components";
 import { FaCirclePlus } from "react-icons/fa6";
+import { useAuth } from "../contexts/AuthContext";
+import { postChargingStation, getChargingStations } from "../api";
+import type { ChargingStation, ChargingStationRequest } from "../api";
 
 type Station = {
   id: number;
@@ -19,60 +22,91 @@ type Station = {
 };
 
 export default function OperatorPage() {
+  const { axiosInstance } = useAuth();
   const [stations, setStations] = useState<Station[]>([]);
+  const [filteredStations, setFilteredStations] = useState<Station[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [usageData, setUsageData] = useState<any[]>([]);
   const [energyData, setEnergyData] = useState<any[]>([]);
   const [totalSessions, setTotalSessions] = useState(0);
   const [totalEnergy, setTotalEnergy] = useState(0);
   const [averageSessions, setAverageSessions] = useState(0);
   const [averageEnergy, setAverageEnergy] = useState(0);
-  const [filteredStations, setFilteredStations] = useState<Station[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const [isDeactivationModalOpen, setDeactivationModalOpen] = useState(false);
   const [isAddStationModalOpen, setAddStationModalOpen] = useState(false);
   const [isAddChargingSlotModalOpen, setAddChargingSlotModalOpen] =
     useState(false);
+  const [refreshStationsTrigger, setRefreshStationsTrigger] = useState(0);
 
-  // Simulate API call to fetch stations
-  useEffect(() => {
-    const fetchStations = async () => {
-      // Simulated delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // Example data
-      const mockData = Array.from({ length: 10 }, (_, index) => ({
-        id: index,
-        title: `EV Station ${index + 1}`,
-        address: `Address ${index + 1}, Springfield, IL`,
-        labels: [
-          { text: "Active", color: "bg-green-200 text-green-800" },
-          { text: "2 Slots", color: "bg-blue-200 text-blue-800" },
-        ],
-        actions: [
-          <button
-            key="add_slot"
-            onClick={() => setAddChargingSlotModalOpen(true)}
-            className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg flex items-center justify-center"
-          >
-            <FaCirclePlus className="mr-2" />
-            <span>Add Slot</span>
-          </button>,
+  const formatStations = (stations: ChargingStation[]): Station[] => {
+    return stations.map((station) => ({
+      id: station.stationId,
+      title: station.name,
+      address: station.address,
+      labels: [
+        {
+          text: station.availability ? "Active" : "Inactive",
+          color: station.availability
+            ? "bg-green-200 text-green-800"
+            : "bg-red-200 text-red-800",
+        },
+        {
+          text: `${station.slots.length} Slots`,
+          color: "bg-blue-200 text-blue-800",
+        },
+      ],
+      actions: [
+        <button
+          key="add_slot"
+          onClick={() => setAddChargingSlotModalOpen(true)}
+          className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg flex items-center justify-center"
+        >
+          <FaCirclePlus className="mr-2" />
+          <span>Add Slot</span>
+        </button>,
+        station.availability ? (
           <button
             key="deactivate"
             onClick={() => setDeactivationModalOpen(true)}
             className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg"
           >
             Deactivate
-          </button>,
-        ],
-      }));
+          </button>
+        ) : (
+          <button
+            key="activate"
+            onClick={() => {
+              // Logic to open activation modal or handle activation
+              console.log("Activating station:", station.stationId);
+            }}
+            className="bg-green-500 hover:bg-green-600 cursor-pointer text-white px-4 py-1.5 rounded-md text-lg"
+          >
+            Activate
+          </button>
+        ),
+      ],
+    }));
+  };
 
-      setStations(mockData);
-      setFilteredStations(mockData);
+  // Simulate API call to fetch stations
+  useEffect(() => {
+    const fetchStations = async () => {
+      try {
+        const apiStations: ChargingStation[] = await getChargingStations(
+          axiosInstance,
+          1 // TODO: Get the userId from AuthContext
+        );
+        const formattedStations = formatStations(apiStations);
+        setStations(formattedStations);
+        setFilteredStations(formattedStations);
+      } catch (error) {
+        console.error("Error fetching stations:", error);
+        return;
+      }
     };
 
     fetchStations();
-  }, []);
+  }, [axiosInstance, refreshStationsTrigger]);
 
   // Simulate API call to fetch usage and energy data
   useEffect(() => {
@@ -138,10 +172,25 @@ export default function OperatorPage() {
   };
 
   // Handle adding a new station
-  const handleAddStation = (stationData: { name: string; address: string }) => {
-    // Logic to add a new charging station using the received data
-    console.log("New charging station added:", stationData);
+  const handleAddStation = async (stationData: {
+    name: string;
+    latitude: number;
+    longitude: number;
+  }) => {
+    try {
+      const newStation: ChargingStationRequest = {
+        name: stationData.name,
+        latitude: stationData.latitude,
+        longitude: stationData.longitude,
+        operatorId: 1, // TODO: Get the userId from AuthContext
+      };
+      const result = await postChargingStation(axiosInstance, newStation);
+      console.log("New charging station added:", result);
+    } catch (error) {
+      console.error("Error adding new station:", error);
+    }
     setAddStationModalOpen(false);
+    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh
   };
 
   // Handle adding a new charging slot
@@ -180,15 +229,21 @@ export default function OperatorPage() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
           <div className="mt-5 flex-1 overflow-y-scroll space-y-4 pr-6">
-            {filteredStations.map((station, index) => (
-              <EVCard
-                key={index}
-                title={station.title}
-                address={station.address}
-                labels={station.labels}
-                actions={station.actions}
-              />
-            ))}
+            {filteredStations.length > 0 ? (
+              filteredStations.map((station, index) => (
+                <EVCard
+                  key={index}
+                  title={station.title}
+                  address={station.address}
+                  labels={station.labels}
+                  actions={station.actions}
+                />
+              ))
+            ) : (
+              <div className="mt-5 text-gray-500 text-2xl">
+                No stations found
+              </div>
+            )}
           </div>
         </div>
         <div className="flex-1 p-10 flex flex-col">
