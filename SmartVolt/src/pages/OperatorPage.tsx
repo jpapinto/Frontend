@@ -216,6 +216,7 @@ export default function OperatorPage() {
               </label>
             </div>
             <button
+              id="add_station"
               onClick={() => setAddStationModalOpen(true)}
               className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-2 rounded-md text-lg"
             >
@@ -232,6 +233,7 @@ export default function OperatorPage() {
             {filteredStations.length > 0 ? (
               filteredStations.map((station, index) => (
                 <EVCard
+                  data-testid={`station-card-${station.id}`}
                   key={index}
                   title={station.title}
                   address={station.address}
@@ -240,7 +242,7 @@ export default function OperatorPage() {
                 />
               ))
             ) : (
-              <div className="mt-5 text-gray-500 text-2xl">
+              <div className="mt-5 text-gray-500 text-2xl" id="no-stations-message">
                 No stations found
               </div>
             )}
