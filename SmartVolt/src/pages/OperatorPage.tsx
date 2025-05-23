@@ -190,7 +190,7 @@ export default function OperatorPage() {
       console.error("Error adding new station:", error);
     }
     setAddStationModalOpen(false);
-    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh
+    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh 
   };
 
   // Handle adding a new charging slot
