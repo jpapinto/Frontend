@@ -3,7 +3,7 @@ import { LuMapPin } from "react-icons/lu";
 import { CiUnlock } from "react-icons/ci";
 import { MdHistory } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
-import { VerticalNavbar, HorizontalNavbar } from "../../components";
+import { VerticalNavbar } from "../../components";
 import type { NavItemConfig } from "../../components";
 import { MdOutlineManageAccounts } from "react-icons/md";
 
@@ -19,7 +19,6 @@ const MainLayout = ({ children }: { children?: React.ReactNode }) => {
 
   return (
     <div className="flex flex-col h-screen">
-      <HorizontalNavbar />
       <div className="flex flex-grow">
         <div className="sticky top-0 h-screen">
           <VerticalNavbar items={navItems} />

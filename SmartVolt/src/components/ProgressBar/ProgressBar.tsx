@@ -8,7 +8,7 @@ interface ProgressBarProps {
 const ProgressBar: React.FC<ProgressBarProps> = ({ elapsedTimeInSeconds, totalDurationInSeconds }) => {
   const [width, setWidth] = useState(0);
   const percentage = Math.min((elapsedTimeInSeconds / totalDurationInSeconds) * 100, 100); // clamp to 100%
-  
+
   useEffect(() => {
     // Animate width after mount
     const timeout = setTimeout(() => setWidth(percentage), 100);

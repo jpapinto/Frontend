@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { MainLayout, PaymentDetails, CompletePayment, SimpleButton, ConfirmationModal, WarningModal } from "../components";
 
 function isValidExpirationDate(value: string): boolean {
@@ -15,6 +16,7 @@ function isValidExpirationDate(value: string): boolean {
 
 
 export default function ServicePaymentPage() {
+  const navigate = useNavigate();
   const [cardNumber, setCardNumber] = useState<string>("");
   const [expirationDate, setExpirationDate] = useState<string>("");
   const [cvc, setCvc] = useState<string>("");
@@ -22,6 +24,7 @@ export default function ServicePaymentPage() {
   const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
   const [warningMessage, setWarningMessage] = useState("Please fill in all payment details before confirming.");
+  const [isCancelConfirmationOpen, setIsCancelConfirmationOpen] = useState(false);
 
   const handleConfirmPayment = () => {
     const cleanCardNumber = cardNumber.replace(/\s/g, "");
@@ -56,6 +59,9 @@ export default function ServicePaymentPage() {
     setIsConfirmationModalOpen(true);
   };
 
+  const handleConfirmCancelPayment = () => {
+    setIsCancelConfirmationOpen(true);
+  };
 
   const handleCloseWarningModal = () => setIsWarningModalOpen(false);
   const handleCloseConfirmationModal = () => setIsConfirmationModalOpen(false);
@@ -69,7 +75,18 @@ export default function ServicePaymentPage() {
     console.log("Payment confirmed with data:", userData);
     // Here you can add the logic to process the payment
     setIsConfirmationModalOpen(false);
+    navigate("/service/unlock");
   };
+
+  const handleFinalCancelation = () => {
+    setCardNumber("");
+    setExpirationDate("");
+    setCvc("");
+    setIsCancelConfirmationOpen(false);
+
+    // TODO: Delete the booking from the database
+    navigate("/service/stations-map");
+  }
 
   return (
     <>
@@ -106,7 +123,11 @@ export default function ServicePaymentPage() {
           />
 
           <SimpleButton text="Confirm Payment" onClick={handleConfirmPayment} />
-
+          <SimpleButton 
+            text="Cancel Payment" 
+            onClick={handleConfirmCancelPayment} 
+            className="bg-red-300 border-red-300 text-white hover:bg-red-400 hover:border-red-400"
+          />
         </div>
       </div>
     </MainLayout>
@@ -128,6 +149,16 @@ export default function ServicePaymentPage() {
         onConfirm={handleFinalConfirmation}
         onCancel={handleCloseConfirmationModal}
     />
+    )}
+
+    {/* Render cancel confirmation modal */}
+    {isCancelConfirmationOpen && (
+      <ConfirmationModal
+        isOpen={isCancelConfirmationOpen}
+        message={`Are you sure you want to cancel the payment?`}
+        onConfirm={handleFinalCancelation}
+        onCancel={() => setIsCancelConfirmationOpen(false)}
+      />
     )}
     </>
 

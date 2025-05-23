@@ -12,11 +12,11 @@ const parseTimeStringToSeconds = (timeStr: string): number => {
 export default function ServiceChargingSessionPage() {
   const navigate = useNavigate();
   const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
-  const [warningMessage, setWarningMessage] = useState(
+  const [warningMessage] = useState(
     "Charging Completed."
   );
 
-  const elapsedTime = "00:32:45";
+  const elapsedTime = "00:22:45";
   const totalDuration = "00:30:00";
 
   useEffect(() => {

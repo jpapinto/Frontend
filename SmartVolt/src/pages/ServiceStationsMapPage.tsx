@@ -19,11 +19,11 @@ export default function ServiceStationsMapPage() {
   const [filteredMarkers, setFilteredMarkers] = useState<any[]>([]);
 
   const allStations = [
-    { latlng: { latitude: 40.613605, longitude: -8.647361 }, title: "Station 1", stationID: "1", category: "Slow", callable: () => navigate("/station/1") },
-    { latlng: { latitude: 40.623605, longitude: -8.647361 }, title: "Station 2", stationID: "2", category: "Medium", callable: () => navigate("/station/2") },
-    { latlng: { latitude: 40.6343605, longitude: -8.647361 }, title: "Station 3", stationID: "3", category: "Fast", callable: () => navigate("/station/3") },
-    { latlng: { latitude: 40.643205, longitude: -8.657361 }, title: "Station 4", stationID: "4", category: "Slow", callable: () => navigate("/station/4") },
-    { latlng: { latitude: 40.623605, longitude: -8.637361 }, title: "Station 5", stationID: "5", category: "Medium", callable: () => navigate("/station/5") },
+    { latlng: { latitude: 40.613605, longitude: -8.647361 }, title: "Station 1", stationID: "1", category: "Slow", callable: () => navigate("/booking") },
+    { latlng: { latitude: 40.623605, longitude: -8.647361 }, title: "Station 2", stationID: "2", category: "Medium", callable: () => navigate("/booking") },
+    { latlng: { latitude: 40.6343605, longitude: -8.647361 }, title: "Station 3", stationID: "3", category: "Fast", callable: () => navigate("/booking") },
+    { latlng: { latitude: 40.643205, longitude: -8.657361 }, title: "Station 4", stationID: "4", category: "Slow", callable: () => navigate("/booking") },
+    { latlng: { latitude: 40.623605, longitude: -8.637361 }, title: "Station 5", stationID: "5", category: "Medium", callable: () => navigate("/booking") },
   ];
 
   const [viewMode, setViewMode] = useState<"markers" | "heatmap">(
