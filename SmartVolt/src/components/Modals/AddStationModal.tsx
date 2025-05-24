@@ -56,7 +56,7 @@ const AddStationModal: React.FC<AddStationModalProps> = ({
             Cancel
           </button>
           <button
-            id="confirm-add-station"
+            data-testid="confirm-add-station"
             onClick={handleConfirmAddStation}
             disabled={!isFormValid}
             className={`px-4 py-2 text-lg rounded-md ${
@@ -75,7 +75,7 @@ const AddStationModal: React.FC<AddStationModalProps> = ({
             Name
           </span>
           <input
-            id="station-name"
+            data-testid="add-station-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="w-full rounded-md border border-gray-300 bg-white px-4 py-3 text-md text-gray-500 transition duration-150 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-200"
@@ -86,7 +86,7 @@ const AddStationModal: React.FC<AddStationModalProps> = ({
             Latitude
           </span>
           <input
-            id="station-latitude"
+            data-testid="add-station-latitude"
             value={latitude}
             onChange={(e) => setLatitude(e.target.value)}
             className="w-full rounded-md border border-gray-300 bg-white px-4 py-3 text-md text-gray-500 transition duration-150 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-200"
@@ -97,7 +97,7 @@ const AddStationModal: React.FC<AddStationModalProps> = ({
             Longitude
           </span>
           <input
-            id="station-longitude"
+            data-testid="add-station-longitude"
             value={longitude}
             onChange={(e) => setLongitude(e.target.value)}
             className="w-full rounded-md border border-gray-300 bg-white px-4 py-3 text-md text-gray-500 transition duration-150 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-200"
