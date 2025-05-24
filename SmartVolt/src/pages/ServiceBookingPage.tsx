@@ -11,6 +11,23 @@ const speedPriority: Record<string, number> = {
   "Fast": 3,
 };
 
+const generateDateButtons = () => {
+  const result = [];
+  const today = new Date();
+
+  for (let i = 0; i < 14; i++) {
+    const date = new Date(today);
+    date.setDate(today.getDate() + i);
+
+    const firstLine = date.toLocaleDateString("en-US", { weekday: "long" });
+    const secondLine = date.toLocaleDateString("en-US", { month: "long", day: "2-digit" });
+
+    result.push({ firstLine, secondLine });
+  }
+
+  return result;
+};
+
 
 export default function ServiceBookingPage() {
   const SLOW_LABEL = "Slow";
@@ -33,15 +50,17 @@ export default function ServiceBookingPage() {
   const stationID = location.state?.stationID;
   console.log("Station ID:", stationID);
 
-  const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
+  const stationName = location.state?.stationName;
+  console.log("Station Name:", stationName);
+
+  const address = location.state?.address;
+  console.log("Address:", address);
+
+  const [selectedDateIndex, setSelectedDateIndex] = useState<number>(0);
   const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
   
   const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
-
-  // TODO: Get from the previous page: stationId, stationName, address, chargingSpeeds
-  const stationName = "Central Plaza Charging Station";
-  const address = "123 Main St, Springfield, IL";
   
   const systemChargingSpeeds = [
     { label: SLOW_LABEL, power: SLOW_CHARGING_POWER },
@@ -95,26 +114,7 @@ export default function ServiceBookingPage() {
       : [];
 
 
-  const dateButtons = [
-    { firstLine: "Monday", secondLine: "May 12" },
-    { firstLine: "Tuesday", secondLine: "May 13" },
-    { firstLine: "Wednesday", secondLine: "May 14" },
-    { firstLine: "Thursday", secondLine: "May 15" },
-    { firstLine: "Friday", secondLine: "May 16" },
-    { firstLine: "Saturday", secondLine: "May 17" },
-    { firstLine: "Sunday", secondLine: "May 18" },
-    { firstLine: "Monday", secondLine: "May 19" },
-    { firstLine: "Tuesday", secondLine: "May 20" },
-    { firstLine: "Wednesday", secondLine: "May 21" },
-    { firstLine: "Thursday", secondLine: "May 22" },
-    { firstLine: "Friday", secondLine: "May 23" },
-    { firstLine: "Saturday", secondLine: "May 24" },
-    { firstLine: "Sunday", secondLine: "May 25" },
-    { firstLine: "Monday", secondLine: "May 26" },
-    { firstLine: "Tuesday", secondLine: "May 27" },
-    { firstLine: "Wednesday", secondLine: "May 28" },
-    { firstLine: "Thursday", secondLine: "May 29" },
-  ];
+  const dateButtons = generateDateButtons();
 
   const handleConfirmBooking = () => {
     if (selectedDateIndex === null || selectedSlotIndex === null) {
@@ -186,7 +186,10 @@ export default function ServiceBookingPage() {
               numberOfLinesToDisplay={3}
               buttons={dateButtons}
               selectedIndex={selectedDateIndex}
-              setSelectedIndex={setSelectedDateIndex}
+              setSelectedIndex={(index) => {
+                if (index !== null) {
+                  setSelectedDateIndex(index);
+                }}}
             />
           </div>
         </div>

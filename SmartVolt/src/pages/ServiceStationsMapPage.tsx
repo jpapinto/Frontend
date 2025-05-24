@@ -28,12 +28,14 @@ export default function ServiceStationsMapPage() {
   );
   const [filteredMarkers, setFilteredMarkers] = useState<any[]>([]);
 
-  const handleNavigateToBooking = (stationID: string) => { 
+  const handleNavigateToBooking = (stationID: string, stationName: string, address: string) => { 
     navigate("/booking", 
       { 
         state: { 
-          chargingSpeedsSelected: selectedCategoriesTitles, 
           stationID: stationID,
+          stationName: stationName,
+          address: address,
+          chargingSpeedsSelected: selectedCategoriesTitles,
         }
       }
     );};
@@ -48,7 +50,7 @@ export default function ServiceStationsMapPage() {
 
   const allStations = rawStations.map((station) => ({
     ...station,
-    callable: () => handleNavigateToBooking(station.stationID),
+    callable: () => handleNavigateToBooking(station.stationID, station.title, station.address),
   }));
 
   const [viewMode, setViewMode] = useState<"markers" | "heatmap">(
