@@ -48,6 +48,7 @@ interface ChargingStationResponse {
   address: string;
   latitude: number;
   longitude: number;
+  stationSlotChargingSpeeds: string[];
 }
 
 interface ChargingStationsResponse {

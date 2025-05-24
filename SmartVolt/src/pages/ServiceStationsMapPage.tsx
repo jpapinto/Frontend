@@ -40,15 +40,19 @@ export default function ServiceStationsMapPage() {
   );
   const [filteredMarkers, setFilteredMarkers] = useState<MarkerType[]>([]);
 
-
-  const handleNavigateToBooking = (stationID: string, stationName: string, address: string) => { 
+  const handleNavigateToBooking = (
+    stationID: string, 
+    stationName: string, 
+    address: string,
+    chargingSpeeds: string[]
+  ) => { 
     navigate("/booking", 
       { 
         state: { 
           stationID: stationID,
           stationName: stationName,
           address: address,
-          chargingSpeedsSelected: selectedCategoriesTitles,
+          chargingSpeedsSelected: chargingSpeeds,
         }
       }
     );};
@@ -60,7 +64,7 @@ export default function ServiceStationsMapPage() {
       setFilteredMarkers([]);
       return;
     }
-    
+
     try {
       const response = await getChargingStationsByChargingSpeed(
         axiosInstance,
@@ -77,7 +81,12 @@ export default function ServiceStationsMapPage() {
         address: station.address,
         title: station.name,
         stationID: station.stationId.toString(),
-        callable: () => handleNavigateToBooking(station.stationId.toString(), station.name, station.address),
+        callable: () => handleNavigateToBooking(
+          station.stationId.toString(), 
+          station.name, 
+          station.address,
+          station.stationSlotChargingSpeeds
+        ),
       }));
 
       setFilteredMarkers(stationsWithCallable);
@@ -115,8 +124,6 @@ export default function ServiceStationsMapPage() {
       {viewMode === "markers" ? "Show Heatmap" : "Show Markers"}
     </button>
   );
-
-  
 
   return (
     <MainLayout>

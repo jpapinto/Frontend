@@ -22,12 +22,6 @@ export default function ServicePaymentPage() {
   const DURATION = 30; // Duration in minutes
   const location = useLocation();
   const { stationName, startTime, chargingPower, pricePerKWh, bookingId } = location.state ?? {};
-  
-  console.log("Station Name:", stationName);
-  console.log("Start Time:", startTime);
-  console.log("Charging Power:", chargingPower);
-  console.log("Price per kWh:", pricePerKWh);
-  console.log("Booking ID:", bookingId);
 
   const date = startTime ? new Date(startTime) : null;
   const formattedDate = date
@@ -114,7 +108,7 @@ export default function ServicePaymentPage() {
     setCvc("");
     setIsCancelConfirmationOpen(false);
 
-    // TODO: Delete the booking from the database
+    // Call the API to cancel the booking
     cancelBooking(axiosInstance, bookingId)
       .then((response) => {
         console.log("Booking canceled successfully:", response);

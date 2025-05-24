@@ -45,16 +45,12 @@ export default function ServiceBookingPage() {
   const chargingSpeedsSelected = location.state?.chargingSpeedsSelected ?? [];
   const fastestSpeed = [...chargingSpeedsSelected].sort((a, b) => speedPriority[b] - speedPriority[a])[0] ?? "Slow";
   const [selectedChargingSpeed, setSelectedChargingSpeed] = useState(fastestSpeed);
-  console.log("Charging Speeds Selected:", chargingSpeedsSelected);
 
   const stationID = location.state?.stationID;
-  console.log("Station ID:", stationID);
 
   const stationName = location.state?.stationName;
-  console.log("Station Name:", stationName);
 
   const address = location.state?.address;
-  console.log("Address:", address);
 
   const [selectedDateIndex, setSelectedDateIndex] = useState<number>(0);
   const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
@@ -68,9 +64,9 @@ export default function ServiceBookingPage() {
     { label: FAST_LABEL, power: FAST_CHARGING_POWER },
   ];
 
-  // Uncomment this section to fetch available slots from the API
+  // Fetch available slots from the API
   const [slotButtons, setSlotButtons] = useState<{ firstLine: string; secondLine: boolean; slotId?: number }[]>([]);
-  const [availableSlotData, setAvailableSlotData] = useState<AvailableSlot[]>([]);
+  const [, setAvailableSlotData] = useState<AvailableSlot[]>([]);
 
   useEffect(() => {
     const fetchSlots = async () => {
@@ -111,7 +107,6 @@ export default function ServiceBookingPage() {
           slotId: availableTimesMap.get(time),     // optional slotId
         }));
 
-
         setSlotButtons(buttons);
       } catch (err) {
         console.error("Failed to load available slots:", err);
@@ -140,10 +135,12 @@ export default function ServiceBookingPage() {
     const selectedSlotLabel = slotButtons[selectedSlotIndex!].firstLine;  // e.g., "11:00 AM"
 
     // Convert to correct format for the API
-    const fullDateTimeString = `2025 ${selectedDate} ${selectedSlotLabel}`;
-    const dateObj = new Date(fullDateTimeString);
+    const baseDate = new Date();
+    baseDate.setDate(baseDate.getDate() + selectedDateIndex);
+    const [hours, minutes] = selectedSlotLabel.split(":").map(Number);
+    baseDate.setHours(hours, minutes, 0, 0); // zero out seconds and ms
     const pad = (n: number) => String(n).padStart(2, '0');
-    const startTime = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
+    const startTime = `${baseDate.getFullYear()}-${pad(baseDate.getMonth() + 1)}-${pad(baseDate.getDate())}T${pad(baseDate.getHours())}:${pad(baseDate.getMinutes())}:00`;
 
     console.log("Start Time:", startTime);
 
