@@ -13,13 +13,25 @@ const speedPriority: Record<string, number> = {
 
 
 export default function ServiceBookingPage() {
+  const SLOW_LABEL = "Slow";
+  const MEDIUM_LABEL = "Medium";
+  const FAST_LABEL = "Fast";
+  const SLOW_CHARGING_POWER = "10 kW";
+  const MEDIUM_CHARGING_POWER = "20 kW";
+  const FAST_CHARGING_POWER = "30 kW";
+
   const { axiosInstance } = useAuth();
   const navigate = useNavigate();
 
+  // Get the data from the previous page
   const location = useLocation();
   const chargingSpeedsSelected = location.state?.chargingSpeedsSelected ?? [];
   const fastestSpeed = [...chargingSpeedsSelected].sort((a, b) => speedPriority[b] - speedPriority[a])[0] ?? "Slow";
   const [selectedChargingSpeed, setSelectedChargingSpeed] = useState(fastestSpeed);
+  console.log("Charging Speeds Selected:", chargingSpeedsSelected);
+
+  const stationID = location.state?.stationID;
+  console.log("Station ID:", stationID);
 
   const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
   const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
@@ -32,9 +44,9 @@ export default function ServiceBookingPage() {
   const address = "123 Main St, Springfield, IL";
   
   const systemChargingSpeeds = [
-    { label: "Slow", power: "10 kW" },
-    { label: "Medium", power: "20 kW" },
-    { label: "Fast", power: "30 kW" },
+    { label: SLOW_LABEL, power: SLOW_CHARGING_POWER },
+    { label: MEDIUM_LABEL, power: MEDIUM_CHARGING_POWER },
+    { label: FAST_LABEL, power: FAST_CHARGING_POWER },
   ];
 
   const slotButtonsPerSpeed: Record<string, { firstLine: string; secondLine: boolean }[]> = {

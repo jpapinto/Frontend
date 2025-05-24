@@ -4,7 +4,6 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import "leaflet.heat";
 // import { useAuth } from "../../contexts/AuthContext";
-import { getFormattedAddress } from "../../utils/geocode";
 
 declare module "leaflet" {
   namespace heatLayer {
@@ -29,6 +28,7 @@ interface CustomMarker {
   };
   title: string;
   stationID: string;
+  address: string;
   callable: () => void;
 }
 
@@ -104,30 +104,6 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
     setMarkerIcons(icons);
   }, [markers]);
 
-
-  const handlePopupOpen = async (marker: CustomMarker) => {
-    const alreadyLoaded = markerAddresses[marker.stationID];
-    if (alreadyLoaded !== undefined) return; // Do nothing if already cached
-
-    try {
-      const address = await getFormattedAddress(
-        marker.latlng.latitude,
-        marker.latlng.longitude
-      );
-      setMarkerAddresses((prev) => ({
-        ...prev,
-        [marker.stationID]: address || "",
-      }));
-      console.log("stationID", marker.stationID, "address", address);
-    } catch (err) {
-      console.error("Error fetching address:", err);
-      setMarkerAddresses((prev) => ({
-        ...prev,
-        [marker.stationID]: "",
-      }));
-    }
-  };
-
   const MapMemoryWrapper: React.FC = () => {
     const map = useMap();
 
@@ -154,7 +130,6 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
     return null;
   }
 
-
   return (
     <MapContainer
       center={[startPosition.latitude, startPosition.longitude]}
@@ -177,16 +152,11 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
             key={index}
             position={[marker.latlng.latitude, marker.latlng.longitude]}
             icon={markerIcons[marker.stationID] || defaultBlueMarker}
-            eventHandlers={{
-              popupopen: () => handlePopupOpen(marker),
-            }}
           >
             <Popup>
               <div className="text-center">
                 <h2 className="font-bold">{marker.title}</h2>
-                <p>
-                  {markerAddresses[marker.stationID]}
-                </p>
+                <p>{marker.address}</p>
                 <button
                   className="mt-1 px-3 py-1 bg-blue-800 text-white hover:bg-blue-700 rounded-md"
                   onClick={marker.callable}
