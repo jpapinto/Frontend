@@ -100,15 +100,15 @@ export default function ServiceBookingPage() {
     setIsConfirmationModalOpen(false);
     const selectedDate = dateButtons[selectedDateIndex!].secondLine; // e.g., "May 14"
     const selectedSlot = slotButtons[selectedSlotIndex!].firstLine;  // e.g., "11:00 AM"
-    console.log("Selected Slot:", selectedDate, selectedSlot);
-    // Parse into a Date object (add a fixed year)
-    const fullDateTimeString = `2025 ${selectedDate} ${selectedSlot}`;
-    const dateObj = new Date(fullDateTimeString);
 
     // Convert to correct format for the API
+    const fullDateTimeString = `2025 ${selectedDate} ${selectedSlot}`;
+    const dateObj = new Date(fullDateTimeString);
     const pad = (n: number) => String(n).padStart(2, '0');
     const startTime = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
-    
+
+    console.log("Start Time:", startTime);
+
     // Call the API to create a booking
     const booking: BookingRequest = {
       driverId: 1, // TODO: Get the userId from AuthContext
@@ -117,21 +117,22 @@ export default function ServiceBookingPage() {
     };
     createBooking(axiosInstance, booking)
       .then((response) => {
-        console.log("Booking created successfully:", response);
+        const { bookingId, slot } = response;
+
+        navigate("/payment", {
+          state: {
+            stationName: slot.station.name,
+            startTime: startTime,
+            chargingPower: `${slot.power}`,
+            pricePerKWh: slot.pricePerKWh,
+            bookingId: bookingId,
+          },
+        });
       })
       .catch((error) => {
         console.error("Error creating booking:", error);
       });
 
-    // Redirect to payment page
-    navigate("/payment", {
-      state: {
-        stationName: stationName,
-        chargingSpeed: selectedChargingSpeed,
-        startTime: booking.startTime,
-        bookingId: booking
-      },
-    });
 
   };
 

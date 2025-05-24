@@ -31,7 +31,16 @@ interface BookingRequest {
 
 interface BookingResponse {
   bookingId: number;
-  startTime: string;
+  slot: {
+    power: number;
+    pricePerKWh: number;
+    chargingSpeed: string;
+    station: {
+      name: string;
+      address: string;
+    };
+  };
 }
+
 
 export type { Operator, ChargingStation, ChargingStationRequest, BookingRequest, BookingResponse };

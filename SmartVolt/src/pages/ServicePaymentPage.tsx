@@ -19,8 +19,15 @@ function isValidExpirationDate(value: string): boolean {
 
 export default function ServicePaymentPage() {
   const { axiosInstance } = useAuth();
+  const DURATION = 30; // Duration in minutes
   const location = useLocation();
-  const { stationName, chargingSpeed, startTime, bookingId } = location.state ?? {};
+  const { stationName, startTime, chargingPower, pricePerKWh, bookingId } = location.state ?? {};
+  
+  console.log("Station Name:", stationName);
+  console.log("Start Time:", startTime);
+  console.log("Charging Power:", chargingPower);
+  console.log("Price per kWh:", pricePerKWh);
+  console.log("Booking ID:", bookingId);
 
   const date = startTime ? new Date(startTime) : null;
   const formattedDate = date
@@ -126,11 +133,11 @@ export default function ServicePaymentPage() {
         <div className="col-span-6 mt-6">
           <PaymentDetails
             title="Details"
-            stationName="Central Plaza Charging Station"
+            stationName={stationName}
             date={formattedDate}
-            power={50}
-            duration={30}
-            pricePerkWh={0.25}
+            power={chargingPower}
+            duration={DURATION}
+            pricePerkWh={pricePerKWh}
           />
         </div>
 
