@@ -1,5 +1,5 @@
 import type { AxiosInstance } from "axios";
-import type { ChargingStation, ChargingStationRequest } from ".";
+import type { ChargingStation, ChargingStationRequest, BookingRequest, BookingResponse } from ".";
 
 const postChargingStation = async (
     axiosInstance: AxiosInstance,
@@ -32,4 +32,29 @@ const getChargingStations = async (
   }
 };
 
-export { getChargingStations, postChargingStation };
+const createBooking = async (
+  axiosInstance: AxiosInstance,
+  booking: BookingRequest
+): Promise<BookingResponse> => {
+  const response = await axiosInstance.post<BookingResponse>(
+    "/bookings/start-payment",
+    booking
+  );
+  return response.data;
+}
+
+
+const finalizeBookingPayment = async (
+  axiosInstance: AxiosInstance,
+  bookingId: number
+) => {
+  try {
+    const response = await axiosInstance.post(`/bookings/${bookingId}/finalize-payment`);
+    return response.data;
+  } catch (error) {
+    console.error("Error finalizing booking payment:", error);
+    throw error;
+  }
+}
+
+export { getChargingStations, postChargingStation, createBooking, finalizeBookingPayment };

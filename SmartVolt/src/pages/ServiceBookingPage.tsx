@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MainLayout, EVStationDetails, ScrollableOptionGrid, SimpleButton, ConfirmationModal, WarningModal  } from "../components";
+import { useAuth } from "../contexts/AuthContext";
+import { createBooking } from "../api";
+import type { BookingRequest } from "../api";
 
 export default function ServiceBookingPage() {
+  const { axiosInstance } = useAuth();
   const navigate = useNavigate();
 
   const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
@@ -93,12 +97,42 @@ export default function ServiceBookingPage() {
   };
 
   const handleFinalConfirmation = () => {
-    const selectedDate = dateButtons[selectedDateIndex!];
-    const selectedSlot = slotButtons[selectedSlotIndex!];
-
-    console.log(`Booking confirmed for ${selectedDate.firstLine} ${selectedDate.secondLine} at ${selectedSlot.firstLine}`);
     setIsConfirmationModalOpen(false);
-    navigate("/payment");
+    const selectedDate = dateButtons[selectedDateIndex!].secondLine; // e.g., "May 14"
+    const selectedSlot = slotButtons[selectedSlotIndex!].firstLine;  // e.g., "11:00 AM"
+    console.log("Selected Slot:", selectedDate, selectedSlot);
+    // Parse into a Date object (add a fixed year)
+    const fullDateTimeString = `2025 ${selectedDate} ${selectedSlot}`;
+    const dateObj = new Date(fullDateTimeString);
+
+    // Convert to correct format for the API
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const startTime = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
+    
+    // Call the API to create a booking
+    const booking: BookingRequest = {
+      driverId: 1, // TODO: Get the userId from AuthContext
+      slotId: 1, // Replace with actual slot ID
+      startTime: startTime, // Replace with actual start time
+    };
+    createBooking(axiosInstance, booking)
+      .then((response) => {
+        console.log("Booking created successfully:", response);
+      })
+      .catch((error) => {
+        console.error("Error creating booking:", error);
+      });
+
+    // Redirect to payment page
+    navigate("/payment", {
+      state: {
+        stationName: stationName,
+        chargingSpeed: selectedChargingSpeed,
+        startTime: booking.startTime,
+        bookingId: booking
+      },
+    });
+
   };
 
   const handleCloseWarningModal = () => setIsWarningModalOpen(false);

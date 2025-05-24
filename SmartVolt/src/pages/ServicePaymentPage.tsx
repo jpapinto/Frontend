@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { MainLayout, PaymentDetails, CompletePayment, SimpleButton, ConfirmationModal, WarningModal } from "../components";
+import { finalizeBookingPayment } from "../api";
+import { useAuth } from "../contexts/AuthContext";
 
 function isValidExpirationDate(value: string): boolean {
   const match = value.match(/^(0[1-9]|1[0-2])\/\d{2}$/);
@@ -16,6 +18,22 @@ function isValidExpirationDate(value: string): boolean {
 
 
 export default function ServicePaymentPage() {
+  const { axiosInstance } = useAuth();
+  const location = useLocation();
+  const { stationName, chargingSpeed, startTime, bookingId } = location.state ?? {};
+
+  const date = startTime ? new Date(startTime) : null;
+  const formattedDate = date
+    ? date.toLocaleString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      })
+    : "N/A";
+
   const navigate = useNavigate();
   const [cardNumber, setCardNumber] = useState<string>("");
   const [expirationDate, setExpirationDate] = useState<string>("");
@@ -72,9 +90,20 @@ export default function ServicePaymentPage() {
       expirationDate,
       cvc,
     };
-    console.log("Payment confirmed with data:", userData);
-    // Here you can add the logic to process the payment
     setIsConfirmationModalOpen(false);
+
+    // Call the API to process the payment
+    const bookingId = 1; // Replace with actual booking ID from AuthContext or state
+    finalizeBookingPayment(axiosInstance, bookingId)
+      .then((response) => {
+        console.log("Payment finalized successfully:", response);
+      })
+      .catch((error) => {
+        console.error("Error finalizing payment:", error);
+        setWarningMessage("An error occurred while finalizing the payment. Please try again.");
+        setIsWarningModalOpen(true);
+      });
+
     navigate("/service/unlock");
   };
 
@@ -98,7 +127,7 @@ export default function ServicePaymentPage() {
           <PaymentDetails
             title="Details"
             stationName="Central Plaza Charging Station"
-            date="April 10, 2024, 10:00 AM"
+            date={formattedDate}
             power={50}
             duration={30}
             pricePerkWh={0.25}

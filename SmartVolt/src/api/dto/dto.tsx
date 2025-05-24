@@ -23,4 +23,15 @@ interface ChargingStationRequest {
     operatorId: number;
 }
 
-export type { Operator, ChargingStation, ChargingStationRequest };
+interface BookingRequest {
+    driverId: number;
+    slotId: number;
+    startTime: string;
+}
+
+interface BookingResponse {
+  bookingId: number;
+  startTime: string;
+}
+
+export type { Operator, ChargingStation, ChargingStationRequest, BookingRequest, BookingResponse };
