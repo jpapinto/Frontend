@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MainLayout, EVStationDetails, ScrollableOptionGrid, SimpleButton, ConfirmationModal, WarningModal  } from "../components";
 import { useAuth } from "../contexts/AuthContext";
-import { createBooking } from "../api";
+import { createBooking, getChargingSlotsByStationId } from "../api";
 import type { BookingRequest } from "../api";
+
+const NUMBER_NEXT_DATES = 14;
 
 const speedPriority: Record<string, number> = {
   "Slow": 1,
@@ -15,13 +17,11 @@ const generateDateButtons = () => {
   const result = [];
   const today = new Date();
 
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < NUMBER_NEXT_DATES; i++) {
     const date = new Date(today);
     date.setDate(today.getDate() + i);
-
     const firstLine = date.toLocaleDateString("en-US", { weekday: "long" });
     const secondLine = date.toLocaleDateString("en-US", { month: "long", day: "2-digit" });
-
     result.push({ firstLine, secondLine });
   }
 
@@ -113,6 +113,49 @@ export default function ServiceBookingPage() {
       ? slotButtonsPerSpeed[selectedChargingSpeed]
       : [];
 
+  // Uncomment this section to fetch available slots from the API
+  // const [slotButtons, setSlotButtons] = useState<{ firstLine: string; secondLine: boolean }[]>([]);
+  // const today = new Date();
+  // useEffect(() => {
+  //   const fetchSlots = async () => {
+  //     if (!stationID || !selectedChargingSpeed) return;
+
+  //     const selectedDateISO = new Date(today);
+  //     selectedDateISO.setDate(today.getDate() + selectedDateIndex);
+  //     const formattedDate = selectedDateISO.toISOString().split("T")[0];
+
+  //     try {
+  //       const response = await getChargingSlotsByStationId(
+  //         axiosInstance,
+  //         stationID,
+  //         selectedChargingSpeed,
+  //         formattedDate
+  //       );
+  //       console.log("Available Time Slots Response:", response);
+  //       const slots = Array.from({ length: 48 }, (_, i) => {
+  //         const hours = Math.floor(i / 2).toString().padStart(2, "0");
+  //         const minutes = i % 2 === 0 ? "00" : "30";
+  //         return `${hours}:${minutes}`;
+  //       });
+
+  //       const availableTimesSet = new Set(response.availableTimeSlots.map((dt: string) =>
+  //         new Date(dt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  //       ));
+
+  //       const buttons = slots.map(time => ({
+  //         firstLine: time,
+  //         secondLine: availableTimesSet.has(time),
+  //       }));
+
+  //       setSlotButtons(buttons);
+  //     } catch (err) {
+  //       console.error("Failed to load available slots:", err);
+  //       setSlotButtons([]);
+  //     }
+  //   };
+
+  //   fetchSlots();
+  // }, [selectedDateIndex, selectedChargingSpeed]);
 
   const dateButtons = generateDateButtons();
 
@@ -197,16 +240,16 @@ export default function ServiceBookingPage() {
         {/* Right Column */}
         <div>
           {slotButtons.length === 0 ? (
-  <div className="text-red-600 mt-4">No available time slots for this speed.</div>
-) : (
-  <ScrollableOptionGrid
-    gridTitle="Available Time Slots"
-    numberOfLinesToDisplay={4}
-    buttons={slotButtons}
-    selectedIndex={selectedSlotIndex}
-    setSelectedIndex={setSelectedSlotIndex}
-  />
-)}
+              <div className="text-red-600 mt-4">No available time slots for this speed.</div>
+            ) : (
+              <ScrollableOptionGrid
+                gridTitle="Available Time Slots"
+                numberOfLinesToDisplay={4}
+                buttons={slotButtons}
+                selectedIndex={selectedSlotIndex}
+                setSelectedIndex={setSelectedSlotIndex}
+              />
+            )}
         </div>
       </div>
 

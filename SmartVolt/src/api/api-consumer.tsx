@@ -70,4 +70,24 @@ const cancelBooking = async (
   }
 }
 
-export { getChargingStations, postChargingStation, createBooking, finalizeBookingPayment, cancelBooking };
+const getChargingSlotsByStationId = async (
+  axiosInstance: AxiosInstance,
+  stationId: number,
+  chargingSpeed: string,
+  date: string
+) => {
+  try {
+    const response = await axiosInstance.get(`/stations/${stationId}/slots`, {
+      params: {
+        chargingSpeed,
+        date
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching charging slots:", error);
+    throw error;
+  }
+}
+
+export { getChargingStations, postChargingStation, createBooking, finalizeBookingPayment, cancelBooking, getChargingSlotsByStationId };
