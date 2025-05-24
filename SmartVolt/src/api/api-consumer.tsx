@@ -1,5 +1,6 @@
 import type { AxiosInstance } from "axios";
-import type { ChargingStation, ChargingStationRequest, BookingRequest, BookingResponse } from ".";
+import type { ChargingStation, ChargingStationRequest, BookingRequest, BookingResponse, ChargingStationsResponse, ChargingSlotsResponse } from ".";
+import axios from "axios";
 
 const postChargingStation = async (
     axiosInstance: AxiosInstance,
@@ -75,19 +76,42 @@ const getChargingSlotsByStationId = async (
   stationId: number,
   chargingSpeed: string,
   date: string
-) => {
+): Promise<ChargingSlotsResponse> => {
   try {
-    const response = await axiosInstance.get(`/stations/${stationId}/slots`, {
-      params: {
-        chargingSpeed,
-        date
+    const response = await axiosInstance.get<ChargingSlotsResponse>(
+      `/stations/${stationId}/slots`,
+      {
+        params: {
+          chargingSpeed,
+          date,
+        },
       }
-    });
+    );
     return response.data;
   } catch (error) {
     console.error("Error fetching charging slots:", error);
     throw error;
   }
+};
+
+const getChargingStationsByChargingSpeed = async (
+  axiosInstance: AxiosInstance,
+  chargingSpeeds: string[],
+) => {
+  try {
+    const response = await axiosInstance.get<ChargingStationsResponse>(
+      `/stations/map`,
+      {
+      params: {
+        chargingSpeeds: chargingSpeeds.join(","),
+      },
+      
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching charging stations by charging speed:", error);
+    throw error;
+  }
 }
 
-export { getChargingStations, postChargingStation, createBooking, finalizeBookingPayment, cancelBooking, getChargingSlotsByStationId };
+export { getChargingStations, postChargingStation, createBooking, finalizeBookingPayment, cancelBooking, getChargingSlotsByStationId, getChargingStationsByChargingSpeed };

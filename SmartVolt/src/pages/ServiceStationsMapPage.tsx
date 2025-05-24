@@ -1,6 +1,17 @@
 import { useNavigate } from "react-router-dom";
 import { CheckboxFilter, MainLayout, MapComponent } from "../components";
 import { useEffect, useState } from "react";
+import { getChargingStationsByChargingSpeed } from "../api";
+import { useAuth } from "../contexts/AuthContext";
+
+type MarkerType = {
+  latlng: { latitude: number; longitude: number };
+  address: string;
+  title: string;
+  stationID: string;
+  callable: () => void;
+};
+
 
 export default function ServiceStationsMapPage() {
   const SLOW_LABEL = "Slow";
@@ -13,6 +24,7 @@ export default function ServiceStationsMapPage() {
   const LONGITUDE_DEFAULT = -8.647361;
   const ZOOM_DEFAULT = 13;
 
+  const { axiosInstance } = useAuth();
   const navigate = useNavigate();
   const [categoriesTitles] = useState<string[]>([SLOW_LABEL, MEDIUM_LABEL, FAST_LABEL]);
   const [descriptions] = useState<Record<string, string>>({
@@ -26,7 +38,8 @@ export default function ServiceStationsMapPage() {
     ? JSON.parse(localStorage.getItem("selectedCategories") || "[]")
     : [SLOW_LABEL, MEDIUM_LABEL, FAST_LABEL]
   );
-  const [filteredMarkers, setFilteredMarkers] = useState<any[]>([]);
+  const [filteredMarkers, setFilteredMarkers] = useState<MarkerType[]>([]);
+
 
   const handleNavigateToBooking = (stationID: string, stationName: string, address: string) => { 
     navigate("/booking", 
@@ -40,18 +53,43 @@ export default function ServiceStationsMapPage() {
       }
     );};
 
-  const rawStations = [
-    { latlng: { latitude: 40.613605, longitude: -8.647361 }, address: "CICECO – Instituto de Materiais de Aveiro", title: "Station 1", stationID: "1", category: "Slow" },
-    { latlng: { latitude: 40.623605, longitude: -8.647361 }, address: "Avenida Dr. Lourenço Peixinho, 154", title: "Station 2", stationID: "2", category: "Medium" },
-    { latlng: { latitude: 40.6343605, longitude: -8.647361 }, address: "Avenida 25 de Abril, 19B", title: "Station 3", stationID: "3", category: "Fast" },
-    { latlng: { latitude: 40.643205, longitude: -8.657361 }, address: "Rua do Poço do Bolhão, nº 12, 2º Esq.", title: "Station 4", stationID: "4", category: "Slow" },
-    { latlng: { latitude: 40.623605, longitude: -8.637361 }, address: "Rua João Mendonça, 7, 1º Dto.", title: "Station 5", stationID: "5", category: "Medium" },
-  ];
+  useEffect(() => {
+  const fetchStations = async () => {
+    if (selectedCategoriesTitles.length === 0) {
+      // Clear the map if no filters are selected
+      setFilteredMarkers([]);
+      return;
+    }
+    
+    try {
+      const response = await getChargingStationsByChargingSpeed(
+        axiosInstance,
+        selectedCategoriesTitles
+      );
 
-  const allStations = rawStations.map((station) => ({
-    ...station,
-    callable: () => handleNavigateToBooking(station.stationID, station.title, station.address),
-  }));
+      console.log("Fetched stations:", response.stations);
+
+      const stationsWithCallable = response.stations.map(station => ({
+        latlng: {
+          latitude: station.latitude,
+          longitude: station.longitude,
+        },
+        address: station.address,
+        title: station.name,
+        stationID: station.stationId.toString(),
+        callable: () => handleNavigateToBooking(station.stationId.toString(), station.name, station.address),
+      }));
+
+      setFilteredMarkers(stationsWithCallable);
+    } catch (error) {
+      console.error("Failed to fetch stations:", error);
+    }
+  };
+
+  fetchStations();
+  localStorage.setItem("selectedCategories", JSON.stringify(selectedCategoriesTitles));
+}, [selectedCategoriesTitles]);
+
 
   const [viewMode, setViewMode] = useState<"markers" | "heatmap">(
     localStorage.getItem("viewMode") === "markers" ? "markers" : "heatmap"
@@ -78,13 +116,7 @@ export default function ServiceStationsMapPage() {
     </button>
   );
 
-  // Filter markers based on selected categories
-  useEffect(() => {
-    const filtered = allStations.filter(station => selectedCategoriesTitles.includes(station.category));
-    setFilteredMarkers(filtered);
-
-    localStorage.setItem("selectedCategories", JSON.stringify(selectedCategoriesTitles));
-  }, [selectedCategoriesTitles]);
+  
 
   return (
     <MainLayout>

@@ -42,5 +42,26 @@ interface BookingResponse {
   };
 }
 
+interface ChargingStationResponse {
+  stationId: number;
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+}
 
-export type { Operator, ChargingStation, ChargingStationRequest, BookingRequest, BookingResponse };
+interface ChargingStationsResponse {
+  stations: ChargingStationResponse[];
+}
+
+interface AvailableSlot {
+  slotId: number;
+  startTime: string;
+}
+
+interface ChargingSlotsResponse {
+  availableSlotMapping: AvailableSlot[];
+  pricePerKWh: number;
+}
+
+export type { Operator, ChargingStation, ChargingStationRequest, BookingRequest, BookingResponse, ChargingStationsResponse, AvailableSlot, ChargingSlotsResponse };
