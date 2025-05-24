@@ -1,4 +1,4 @@
-export { getChargingStations, postChargingStation, createBooking, finalizeBookingPayment } from "./api-consumer";
+export { getChargingStations, postChargingStation, createBooking, finalizeBookingPayment, cancelBooking } from "./api-consumer";
 
 export type {
   Operator,

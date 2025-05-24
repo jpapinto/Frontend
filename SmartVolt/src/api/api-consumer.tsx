@@ -57,4 +57,17 @@ const finalizeBookingPayment = async (
   }
 }
 
-export { getChargingStations, postChargingStation, createBooking, finalizeBookingPayment };
+const cancelBooking = async (
+  axiosInstance: AxiosInstance,
+  bookingId: number
+) => {
+  try {
+    const response = await axiosInstance.delete(`/bookings/${bookingId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error canceling booking:", error);
+    throw error;
+  }
+}
+
+export { getChargingStations, postChargingStation, createBooking, finalizeBookingPayment, cancelBooking };

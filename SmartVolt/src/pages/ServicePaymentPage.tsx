@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { MainLayout, PaymentDetails, CompletePayment, SimpleButton, ConfirmationModal, WarningModal } from "../components";
-import { finalizeBookingPayment } from "../api";
+import { finalizeBookingPayment, cancelBooking } from "../api";
 import { useAuth } from "../contexts/AuthContext";
 
 function isValidExpirationDate(value: string): boolean {
@@ -92,15 +92,9 @@ export default function ServicePaymentPage() {
   const handleCloseConfirmationModal = () => setIsConfirmationModalOpen(false);
 
   const handleFinalConfirmation = () => {
-    const userData = {
-      cardNumber,
-      expirationDate,
-      cvc,
-    };
     setIsConfirmationModalOpen(false);
 
     // Call the API to process the payment
-    const bookingId = 1; // Replace with actual booking ID from AuthContext or state
     finalizeBookingPayment(axiosInstance, bookingId)
       .then((response) => {
         console.log("Payment finalized successfully:", response);
@@ -121,7 +115,16 @@ export default function ServicePaymentPage() {
     setIsCancelConfirmationOpen(false);
 
     // TODO: Delete the booking from the database
-    navigate("/service/stations-map");
+    cancelBooking(axiosInstance, bookingId)
+      .then((response) => {
+        console.log("Booking canceled successfully:", response);
+        navigate("/service/stations-map");
+      })
+      .catch((error) => {
+        console.error("Error canceling booking:", error);
+        setWarningMessage("An error occurred while canceling the booking. Please try again.");
+        setIsWarningModalOpen(true);
+      });
   }
 
   return (

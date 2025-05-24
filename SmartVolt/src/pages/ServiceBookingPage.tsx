@@ -16,6 +16,7 @@ export default function ServiceBookingPage() {
   const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
 
+  // TODO: Get from the previous page: stationId, stationName, address, chargingSpeeds
   const stationName = "Central Plaza Charging Station";
   const address = "123 Main St, Springfield, IL";
   
