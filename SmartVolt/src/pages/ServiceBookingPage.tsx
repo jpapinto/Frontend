@@ -1,18 +1,29 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { MainLayout, EVStationDetails, ScrollableOptionGrid, SimpleButton, ConfirmationModal, WarningModal  } from "../components";
 import { useAuth } from "../contexts/AuthContext";
 import { createBooking } from "../api";
 import type { BookingRequest } from "../api";
 
+const speedPriority: Record<string, number> = {
+  "Slow": 1,
+  "Medium": 2,
+  "Fast": 3,
+};
+
+
 export default function ServiceBookingPage() {
   const { axiosInstance } = useAuth();
   const navigate = useNavigate();
 
+  const location = useLocation();
+  const chargingSpeedsSelected = location.state?.chargingSpeedsSelected ?? [];
+  const fastestSpeed = [...chargingSpeedsSelected].sort((a, b) => speedPriority[b] - speedPriority[a])[0] ?? "Slow";
+  const [selectedChargingSpeed, setSelectedChargingSpeed] = useState(fastestSpeed);
+
   const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
   const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
-  const [selectedChargingSpeed, setSelectedChargingSpeed] = useState("Slow");
-
+  
   const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
 
@@ -20,10 +31,10 @@ export default function ServiceBookingPage() {
   const stationName = "Central Plaza Charging Station";
   const address = "123 Main St, Springfield, IL";
   
-  const chargingSpeeds = [
-    { label: "Slow", power: "15 kW" },
-    { label: "Medium", power: "30 kW" },
-    { label: "Fast", power: "50 kW" },
+  const systemChargingSpeeds = [
+    { label: "Slow", power: "10 kW" },
+    { label: "Medium", power: "20 kW" },
+    { label: "Fast", power: "30 kW" },
   ];
 
   const slotButtonsPerSpeed: Record<string, { firstLine: string; secondLine: boolean }[]> = {
@@ -66,7 +77,11 @@ export default function ServiceBookingPage() {
     ],
   };
 
-  const slotButtons = slotButtonsPerSpeed[selectedChargingSpeed] || [];
+  const slotButtons =
+    chargingSpeedsSelected.includes(selectedChargingSpeed)
+      ? slotButtonsPerSpeed[selectedChargingSpeed]
+      : [];
+
 
   const dateButtons = [
     { firstLine: "Monday", secondLine: "May 12" },
@@ -133,8 +148,6 @@ export default function ServiceBookingPage() {
       .catch((error) => {
         console.error("Error creating booking:", error);
       });
-
-
   };
 
   const handleCloseWarningModal = () => setIsWarningModalOpen(false);
@@ -150,7 +163,7 @@ export default function ServiceBookingPage() {
         <div>
           <EVStationDetails
             stationName={stationName}
-            chargingSpeeds={chargingSpeeds}
+            chargingSpeeds={systemChargingSpeeds}
             selectedChargingSpeed={selectedChargingSpeed}
             setSelectedChargingSpeed={setSelectedChargingSpeed}
             address={address}
@@ -168,13 +181,17 @@ export default function ServiceBookingPage() {
 
         {/* Right Column */}
         <div>
-          <ScrollableOptionGrid
-            gridTitle="Available Time Slots"
-            numberOfLinesToDisplay={4}
-            buttons={slotButtons}
-            selectedIndex={selectedSlotIndex}
-            setSelectedIndex={setSelectedSlotIndex}
-          />
+          {slotButtons.length === 0 ? (
+  <div className="text-red-600 mt-4">No available time slots for this speed.</div>
+) : (
+  <ScrollableOptionGrid
+    gridTitle="Available Time Slots"
+    numberOfLinesToDisplay={4}
+    buttons={slotButtons}
+    selectedIndex={selectedSlotIndex}
+    setSelectedIndex={setSelectedSlotIndex}
+  />
+)}
         </div>
       </div>
 

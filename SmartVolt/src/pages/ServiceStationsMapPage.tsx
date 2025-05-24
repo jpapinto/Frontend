@@ -3,12 +3,19 @@ import { CheckboxFilter, MainLayout, MapComponent } from "../components";
 import { useEffect, useState } from "react";
 
 export default function ServiceStationsMapPage() {
+  const SLOW_CHARGING_POWER = "10 kW";
+  const MEDIUM_CHARGING_POWER = "20 kW";
+  const FAST_CHARGING_POWER = "30 kW";
+  const LATITUDE_DEFAULT = 40.643605;
+  const LONGITUDE_DEFAULT = -8.647361;
+  const ZOOM_DEFAULT = 13;
+
   const navigate = useNavigate();
   const [categoriesTitles] = useState<string[]>(["Slow", "Medium", "Fast"]);
   const [descriptions] = useState<Record<string, string>>({
-    Slow: "Slow charging stations - below 7kW",
-    Medium: "Medium charging stations - between 7kW and 22kW",
-    Fast: "Fast charging stations - above 22kW",
+    Slow: `Slow charging stations - below ${SLOW_CHARGING_POWER}`,
+    Medium: `Medium charging stations - between ${SLOW_CHARGING_POWER} and ${MEDIUM_CHARGING_POWER}`,
+    Fast: `Fast charging stations - above ${MEDIUM_CHARGING_POWER}`,
   });
 
   const [selectedCategoriesTitles, setSelectedCategoriesTitles] = useState<string[]>(
@@ -18,12 +25,44 @@ export default function ServiceStationsMapPage() {
   );
   const [filteredMarkers, setFilteredMarkers] = useState<any[]>([]);
 
+  const handleNavigateToBooking = () => { navigate("/booking", { state: { chargingSpeedsSelected: selectedCategoriesTitles }});};
+
   const allStations = [
-    { latlng: { latitude: 40.613605, longitude: -8.647361 }, title: "Station 1", stationID: "1", category: "Slow", callable: () => navigate("/booking") },
-    { latlng: { latitude: 40.623605, longitude: -8.647361 }, title: "Station 2", stationID: "2", category: "Medium", callable: () => navigate("/booking") },
-    { latlng: { latitude: 40.6343605, longitude: -8.647361 }, title: "Station 3", stationID: "3", category: "Fast", callable: () => navigate("/booking") },
-    { latlng: { latitude: 40.643205, longitude: -8.657361 }, title: "Station 4", stationID: "4", category: "Slow", callable: () => navigate("/booking") },
-    { latlng: { latitude: 40.623605, longitude: -8.637361 }, title: "Station 5", stationID: "5", category: "Medium", callable: () => navigate("/booking") },
+    {
+      latlng: { latitude: 40.613605, longitude: -8.647361 },
+      title: "Station 1",
+      stationID: "1",
+      category: "Slow",
+      callable: handleNavigateToBooking,
+    },
+    {
+      latlng: { latitude: 40.623605, longitude: -8.647361 },
+      title: "Station 2",
+      stationID: "2",
+      category: "Medium",
+      callable: handleNavigateToBooking,
+    },
+    {
+      latlng: { latitude: 40.6343605, longitude: -8.647361 },
+      title: "Station 3",
+      stationID: "3",
+      category: "Fast",
+      callable: handleNavigateToBooking,
+    },
+    {
+      latlng: { latitude: 40.643205, longitude: -8.657361 },
+      title: "Station 4",
+      stationID: "4",
+      category: "Slow",
+      callable: handleNavigateToBooking,
+    },
+    {
+      latlng: { latitude: 40.623605, longitude: -8.637361 },
+      title: "Station 5",
+      stationID: "5",
+      category: "Medium",
+      callable: handleNavigateToBooking,
+    },
   ];
 
   const [viewMode, setViewMode] = useState<"markers" | "heatmap">(
@@ -31,9 +70,9 @@ export default function ServiceStationsMapPage() {
   );
 
   const startPosition = {
-    latitude: parseFloat(localStorage.getItem("latitude") ?? "40.643605"),
-    longitude: parseFloat(localStorage.getItem("longitude") ?? "-8.647361"),
-    zoom: parseInt(localStorage.getItem("zoom") ?? "13"),
+    latitude: parseFloat(localStorage.getItem("latitude") ?? LATITUDE_DEFAULT.toString()),
+    longitude: parseFloat(localStorage.getItem("longitude") ?? LONGITUDE_DEFAULT.toString()),
+    zoom: parseInt(localStorage.getItem("zoom") ?? ZOOM_DEFAULT.toString(), 10),
   };
 
   const viewModeButton = (
