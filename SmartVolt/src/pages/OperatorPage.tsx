@@ -1,16 +1,21 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   MainLayout,
   SearchBar,
   EVCard,
   AddStationModal,
   DeactivationModal,
+  ActivationModal,
   AddChargingSlotModal,
   CustomAreaChart,
 } from "../components";
 import { FaCirclePlus } from "react-icons/fa6";
 import { useAuth } from "../contexts/AuthContext";
-import { postChargingStation, getChargingStations } from "../api";
+import {
+  postChargingStation,
+  getChargingStations,
+  updateChargingStationStatus,
+} from "../api";
 import type { ChargingStation, ChargingStationRequest } from "../api";
 
 type Station = {
@@ -33,10 +38,12 @@ export default function OperatorPage() {
   const [averageSessions, setAverageSessions] = useState(0);
   const [averageEnergy, setAverageEnergy] = useState(0);
   const [isDeactivationModalOpen, setDeactivationModalOpen] = useState(false);
+  const [isActivationModalOpen, setActivationModalOpen] = useState(false);
   const [isAddStationModalOpen, setAddStationModalOpen] = useState(false);
   const [isAddChargingSlotModalOpen, setAddChargingSlotModalOpen] =
     useState(false);
   const [refreshStationsTrigger, setRefreshStationsTrigger] = useState(0);
+  const selectedStationIdRef = useRef<number | null>(null);
 
   const formatStations = (stations: ChargingStation[]): Station[] => {
     return stations.map((station) => ({
@@ -67,7 +74,10 @@ export default function OperatorPage() {
         station.availability ? (
           <button
             key="deactivate"
-            onClick={() => setDeactivationModalOpen(true)}
+            onClick={() => {
+              selectedStationIdRef.current = station.stationId;
+              setDeactivationModalOpen(true);
+            }}
             className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg"
           >
             Deactivate
@@ -76,10 +86,10 @@ export default function OperatorPage() {
           <button
             key="activate"
             onClick={() => {
-              // Logic to open activation modal or handle activation
-              console.log("Activating station:", station.stationId);
+              selectedStationIdRef.current = station.stationId;
+              setActivationModalOpen(true);
             }}
-            className="bg-green-500 hover:bg-green-600 cursor-pointer text-white px-4 py-1.5 rounded-md text-lg"
+            className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg"
           >
             Activate
           </button>
@@ -165,10 +175,42 @@ export default function OperatorPage() {
   }, [searchTerm, stations]);
 
   // Handle deactivation
-  const handleDeactivation = (reason: string) => {
-    // Logic to deactivate the charging station with the provided reason
-    console.log("Deactivating station with reason:", reason);
+  const handleDeactivation = async (reason: string) => {
+    try {
+      await updateChargingStationStatus(
+        axiosInstance,
+        selectedStationIdRef.current!,
+        false
+      );
+    } catch (error) {
+      console.error("Error deactivating station:", error);
+      return;
+    }
+    console.log(
+      "Deactivating station",
+      selectedStationIdRef.current,
+      "for reason:",
+      reason
+    );
     setDeactivationModalOpen(false);
+    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh
+  };
+
+  // Handle activation
+  const handleActivation = async () => {
+    try {
+      await updateChargingStationStatus(
+        axiosInstance,
+        selectedStationIdRef.current!,
+        true
+      );
+    } catch (error) {
+      console.error("Error activating station:", error);
+      return;
+    }
+    console.log("Activating station", selectedStationIdRef.current);
+    setActivationModalOpen(false);
+    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh
   };
 
   // Handle adding a new station
@@ -190,7 +232,7 @@ export default function OperatorPage() {
       console.error("Error adding new station:", error);
     }
     setAddStationModalOpen(false);
-    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh 
+    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh
   };
 
   // Handle adding a new charging slot
@@ -242,7 +284,10 @@ export default function OperatorPage() {
                 />
               ))
             ) : (
-              <div className="mt-5 text-gray-500 text-2xl" id="no-stations-message">
+              <div
+                className="mt-5 text-gray-500 text-2xl"
+                id="no-stations-message"
+              >
                 No stations found
               </div>
             )}
@@ -305,6 +350,11 @@ export default function OperatorPage() {
         isOpen={isDeactivationModalOpen}
         onClose={() => setDeactivationModalOpen(false)}
         onConfirm={handleDeactivation}
+      />
+      <ActivationModal
+        isOpen={isActivationModalOpen}
+        onClose={() => setActivationModalOpen(false)}
+        onConfirm={handleActivation}
       />
       <AddStationModal
         isOpen={isAddStationModalOpen}
