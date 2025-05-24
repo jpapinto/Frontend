@@ -26,7 +26,7 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const host_protocol = "http";
   const host_name = "localhost";
-  const host_port = "8080";
+  const host_port = "80";
   const endpoints_prefix = "/api/v1";
   const host_url = `${host_protocol}://${host_name}:${host_port}${endpoints_prefix}`;
 

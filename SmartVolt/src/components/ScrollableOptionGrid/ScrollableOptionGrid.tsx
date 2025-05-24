@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { GridButton } from "../../components";
+import { GridButton } from "..";
 
 interface GridButtonData {
   firstLine: string;
