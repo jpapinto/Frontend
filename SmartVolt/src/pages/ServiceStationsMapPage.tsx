@@ -52,6 +52,7 @@ export default function ServiceStationsMapPage() {
           stationID: stationID,
           stationName: stationName,
           address: address,
+          selectedCategoriesTitles,
           chargingSpeedsSelected: chargingSpeeds,
         }
       }
@@ -85,7 +86,8 @@ export default function ServiceStationsMapPage() {
           station.stationId.toString(), 
           station.name, 
           station.address,
-          station.stationSlotChargingSpeeds
+          station.stationSlotChargingSpeeds,
+          selectedCategoriesTitles
         ),
       }));
 

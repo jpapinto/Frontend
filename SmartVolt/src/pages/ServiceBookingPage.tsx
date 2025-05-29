@@ -28,6 +28,9 @@ const generateDateButtons = () => {
   return result;
 };
 
+interface IntersectionResult {
+  intersection: string[];
+}
 
 export default function ServiceBookingPage() {
   const SLOW_LABEL = "Slow";
@@ -42,8 +45,10 @@ export default function ServiceBookingPage() {
 
   // Get the data from the previous page
   const location = useLocation();
+  const selectedCategoriesTitles = location.state?.selectedCategoriesTitles ?? [];
   const chargingSpeedsSelected = location.state?.chargingSpeedsSelected ?? [];
-  const fastestSpeed = [...chargingSpeedsSelected].sort((a, b) => speedPriority[b] - speedPriority[a])[0] ?? "Slow";
+  const speedsIntersection: string[] = chargingSpeedsSelected.filter((speed: string) => selectedCategoriesTitles.includes(speed));
+  const fastestSpeed = [...speedsIntersection].sort((a, b) => speedPriority[b] - speedPriority[a])[0] ?? "Slow";
   const [selectedChargingSpeed, setSelectedChargingSpeed] = useState(fastestSpeed);
 
   const stationID = location.state?.stationID;
