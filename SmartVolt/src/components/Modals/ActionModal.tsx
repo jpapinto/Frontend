@@ -20,7 +20,7 @@ const ActionModal: React.FC<ActionModalProps> = ({
 }) => {
   return (
     <Modal isOpen={isOpen} onClose={onCancel}>
-      <div className="p-6" id="action-modal">
+      <div className="p-6" data-testid="action-modal">
         <h2 className="text-4xl font-bold mb-4">{title}</h2>
         <p className="text-xl text-gray-700 mb-6">{message}</p>
         {inputs.length > 0 && (

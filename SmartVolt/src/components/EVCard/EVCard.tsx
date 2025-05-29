@@ -26,14 +26,14 @@ const Card: React.FC<CardProps> = ({
       data-testid={dataTestId}
     >
       <div>
-        <h2 className="text-xl font-semibold" data-testid="station-title">{title}</h2>
-        <p className="text-gray-600">{address}</p>
+        <h2 className="text-xl font-semibold" data-testid="station-card-title">{title}</h2>
+        <p className="text-gray-600" data-testid="station-card-address">{address}</p>
         <div className="flex gap-2 mt-2 flex-wrap">
           {labels.map((label, idx) => (
             <span
               key={idx}
               className={`px-3 py-1 rounded-full text-sm font-medium ${label.color}`}
-              data-testid={`station-label-${label.text.toLowerCase()}`}
+              data-testid={`station-card-${label.text.toLowerCase()}`}
             >
               {label.text}
             </span>

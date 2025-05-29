@@ -6,6 +6,7 @@ interface AddStationModalProps {
   onClose: () => void;
   onConfirm: (stationData: {
     name: string;
+    address: string;
     latitude: number;
     longitude: number;
   }) => void;
@@ -19,9 +20,11 @@ const AddStationModal: React.FC<AddStationModalProps> = ({
   const [name, setName] = useState("");
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
+  const [address, setAddress] = useState("");
 
   const isFormValid =
     name.trim() !== "" &&
+    address.trim() !== "" &&
     latitude.trim() !== "" &&
     longitude.trim() !== "" &&
     !isNaN(parseFloat(latitude)) &&
@@ -31,11 +34,13 @@ const AddStationModal: React.FC<AddStationModalProps> = ({
     if (isFormValid) {
       onConfirm({
         name,
+        address,
         latitude: parseFloat(latitude),
         longitude: parseFloat(longitude),
       });
       // Reset form fields after successful submission
       setName("");
+      setAddress("");
       setLatitude("");
       setLongitude("");
     }
@@ -56,7 +61,7 @@ const AddStationModal: React.FC<AddStationModalProps> = ({
             Cancel
           </button>
           <button
-            id="confirm-add-station"
+            data-testid="confirm-add-station"
             onClick={handleConfirmAddStation}
             disabled={!isFormValid}
             className={`px-4 py-2 text-lg rounded-md ${
@@ -75,18 +80,30 @@ const AddStationModal: React.FC<AddStationModalProps> = ({
             Name
           </span>
           <input
-            id="station-name"
+            data-testid="add-station-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="w-full rounded-md border border-gray-300 bg-white px-4 py-3 text-md text-gray-500 transition duration-150 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-200"
           />
         </label>,
+        <label key="address" className="block">
+        <span className="block text-sm font-medium text-gray-500 mb-2">
+          Address
+        </span>
+        <input
+          data-testid="add-station-address"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          className="w-full rounded-md border border-gray-300 bg-white px-4 py-3 text-md text-gray-500 transition duration-150 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-200"
+        />
+      </label>,
+
         <label key="latitude" className="block">
           <span className="block text-sm font-medium text-gray-500 mb-2">
             Latitude
           </span>
           <input
-            id="station-latitude"
+            data-testid="add-station-latitude"
             value={latitude}
             onChange={(e) => setLatitude(e.target.value)}
             className="w-full rounded-md border border-gray-300 bg-white px-4 py-3 text-md text-gray-500 transition duration-150 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-200"
@@ -97,7 +114,7 @@ const AddStationModal: React.FC<AddStationModalProps> = ({
             Longitude
           </span>
           <input
-            id="station-longitude"
+            data-testid="add-station-longitude"
             value={longitude}
             onChange={(e) => setLongitude(e.target.value)}
             className="w-full rounded-md border border-gray-300 bg-white px-4 py-3 text-md text-gray-500 transition duration-150 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-200"
