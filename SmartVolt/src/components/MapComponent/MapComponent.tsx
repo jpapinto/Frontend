@@ -136,6 +136,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
       zoom={startPosition.zoom}
       scrollWheelZoom={true}
       className="w-full h-full rounded-lg shadow-md"
+      data-testid="station-map-container"
     >
       <MapMemoryWrapper></MapMemoryWrapper>
       <TileLayer
@@ -143,7 +144,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       />
 
-      {viewMode === "heatmap" && <HeatmapLayer markers={markers} />}
+      {viewMode === "heatmap" && <HeatmapLayer markers={markers} data-testid="heatmap-layer"/>}
 
       {viewMode === "markers" &&
 
@@ -152,14 +153,16 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
             key={index}
             position={[marker.latlng.latitude, marker.latlng.longitude]}
             icon={markerIcons[marker.stationID] || defaultBlueMarker}
+            data-testid={`station-marker-${marker.stationID}`}
           >
             <Popup>
-              <div className="text-center">
-                <h2 className="font-bold">{marker.title}</h2>
-                <p>{marker.address}</p>
+              <div className="text-center" data-testid={`station-popup-${marker.stationID}`}>
+                <h2 className="font-bold" data-testid={`station-popup-title-${marker.stationID}`}>{marker.title}</h2>
+                <p data-testid={`station-popup-address-${marker.stationID}`}>{marker.address}</p>
                 <button
                   className="mt-1 px-3 py-1 bg-blue-800 text-white hover:bg-blue-700 rounded-md"
                   onClick={marker.callable}
+                  data-testid={`station-popup-view-details-button-${marker.stationID}`}
                 >
                   {"View Details"}
                 </button>

@@ -28,10 +28,6 @@ const generateDateButtons = () => {
   return result;
 };
 
-interface IntersectionResult {
-  intersection: string[];
-}
-
 export default function ServiceBookingPage() {
   const SLOW_LABEL = "Slow";
   const MEDIUM_LABEL = "Medium";

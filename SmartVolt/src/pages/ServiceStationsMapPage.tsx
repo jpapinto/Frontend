@@ -131,13 +131,14 @@ export default function ServiceStationsMapPage() {
     <MainLayout>
       <div className="flex flex-col md:flex-row min-h-screen bg-gray-100 p-2 gap-2">
         <CheckboxFilter
+          data-testid="charging-speed-filter-section"
           categories={categoriesTitles}
           descriptions={descriptions}
           selectedCategories={selectedCategoriesTitles} // pass selected categories
           setSelectedCategories={setSelectedCategoriesTitles} // allow updating selected categories
           viewModeButton={viewModeButton}
         />
-        <div className="flex-grow bg-white shadow-md rounded-lg p-4">
+        <div className="flex-grow bg-white shadow-md rounded-lg p-4" data-testid="map-component-container">
           <MapComponent
             markers={filteredMarkers}
             startPosition={startPosition}
