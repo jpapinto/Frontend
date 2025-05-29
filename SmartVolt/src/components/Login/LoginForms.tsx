@@ -35,7 +35,6 @@ const LoginForms: React.FC = () => {
             <div className="mb-6">
                 <label
                     htmlFor="email"
-                    data-test-id="login-email-label"
                     className="block text-sm font-medium text-gray-700 mb-2"
                 >
                     Email
@@ -43,6 +42,7 @@ const LoginForms: React.FC = () => {
                 <input
                     type="email"
                     id="email"
+                    data-testid="login-email-input"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -52,7 +52,6 @@ const LoginForms: React.FC = () => {
             <div className="mb-6">
                 <label
                     htmlFor="password"
-                    data-test-id="login-password-label"
                     className="block text-sm font-medium text-gray-700 mb-2"
                 >
                     Password
@@ -61,6 +60,7 @@ const LoginForms: React.FC = () => {
                     <input
                         type={showPassword ? "text" : "password"}
                         id="password"
+                        data-testid="login-password-input"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
@@ -77,7 +77,7 @@ const LoginForms: React.FC = () => {
             </div>
             <button
                 type="submit"
-                data-test-id="login-submit-button"
+                data-testid="login-submit-button"
                 className="w-full bg-blue-primary text-white py-3 px-4 text-lg rounded-md hover:bg-blue-primary-hover cursor-pointer"
             >
                 Login
