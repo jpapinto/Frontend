@@ -1,6 +1,40 @@
 import type { AxiosInstance } from "axios";
-import type { ChargingStation, ChargingStationRequest, BookingRequest, BookingResponse, ChargingStationsResponse, ChargingSlotsResponse } from ".";
-import axios from "axios";
+import type { ChargingStation, ChargingStationRequest, LoginResponse, BookingRequest, BookingResponse, ChargingStationsResponse, ChargingSlotsResponse } from ".";
+
+const logInAPI = async (
+  axiosInstance: AxiosInstance,
+  email: string,
+  password: string
+) => {
+  try {
+    const response = await axiosInstance.post<LoginResponse>(
+      "/auth/sign-in",
+      {
+        email: email,
+        password: password,
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    return response;
+  } catch (error) {
+    console.log("Error logging in:", error);
+    throw error;
+  }
+};
+
+const logOutAPI = async (axiosInstance: AxiosInstance) => {
+  try {
+    const response = await axiosInstance.post("/auth/sign-out");
+    return response;
+  } catch (error) {
+    console.log("Error logging out:", error);
+    throw error;
+  }
+};
 
 const postChargingStation = async (
     axiosInstance: AxiosInstance,
@@ -19,12 +53,11 @@ const postChargingStation = async (
 }
 
 const getChargingStations = async (
-  axiosInstance: AxiosInstance,
-  operatorId: number
+  axiosInstance: AxiosInstance
 ) => {
   try {
     const response = await axiosInstance.get<ChargingStation[]>(
-      `/stations?operatorId=${operatorId}`
+      `/stations`
     );
     return response.data;
   } catch (error) {
@@ -114,4 +147,4 @@ const getChargingStationsByChargingSpeed = async (
   }
 }
 
-export { getChargingStations, postChargingStation, createBooking, finalizeBookingPayment, cancelBooking, getChargingSlotsByStationId, getChargingStationsByChargingSpeed };
+export { logInAPI, logOutAPI, getChargingStations, postChargingStation, createBooking, finalizeBookingPayment, cancelBooking, getChargingSlotsByStationId, getChargingStationsByChargingSpeed };

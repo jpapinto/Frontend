@@ -8,5 +8,9 @@ export type {
   BookingResponse,
   ChargingStationsResponse,
   AvailableSlot,
-  ChargingSlotsResponse
+  ChargingSlotsResponse,
+  LoginCredentials,
+  LoginResponse,
 } from "./dto/dto";
+
+export { logInAPI, logOutAPI } from "./api-consumer";

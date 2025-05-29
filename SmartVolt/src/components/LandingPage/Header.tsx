@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import logo from "../../assets/images/logo.png";
 
 export default function Component() {
@@ -5,11 +6,7 @@ export default function Component() {
     <header className="flex items-center justify-between p-4 bg-white">
       {/* Left side with image */}
       <div className="flex items-center ml-20">
-        <img
-          src={logo}
-          alt="Logo"
-          className="h-12 w-12"
-        />
+        <img src={logo} alt="Logo" className="h-12 w-12" />
         <span className="text-3xl font-bold ml-2">SmartVolt</span>
       </div>
 
@@ -33,12 +30,18 @@ export default function Component() {
 
       {/* Right side with buttons */}
       <div className="mr-20 flex space-x-4">
-        <button className="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 cursor-pointer">
+        <Link
+          to="/login"
+          className="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 cursor-pointer"
+        >
           Login
-        </button>
-        <button className="px-4 py-2 bg-blue-primary text-white rounded hover:bg-blue-primary-hover cursor-pointer">
+        </Link>
+        <Link
+          to="/register"
+          className="px-4 py-2 bg-blue-primary text-white rounded hover:bg-blue-primary-hover cursor-pointer"
+        >
           Register
-        </button>
+        </Link>
       </div>
     </header>
   );

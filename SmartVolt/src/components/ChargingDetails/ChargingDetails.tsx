@@ -1,5 +1,5 @@
 import React from "react";
-import { ProgressBar } from "../";
+import { ProgressBar } from "..";
 
 // Utility to convert "HH:MM:SS" to seconds
 const parseTimeStringToSeconds = (timeStr: string): number => {

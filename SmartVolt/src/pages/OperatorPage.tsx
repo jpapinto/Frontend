@@ -57,7 +57,7 @@ export default function OperatorPage() {
       ],
       actions: [
         <button
-          key="add_slot"
+          data-testid="station-card-add-slot"
           onClick={() => setAddChargingSlotModalOpen(true)}
           className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg flex items-center justify-center"
         >
@@ -66,7 +66,7 @@ export default function OperatorPage() {
         </button>,
         station.availability ? (
           <button
-            key="deactivate"
+            data-testid="station-card-deactivate"
             onClick={() => setDeactivationModalOpen(true)}
             className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg"
           >
@@ -93,8 +93,7 @@ export default function OperatorPage() {
     const fetchStations = async () => {
       try {
         const apiStations: ChargingStation[] = await getChargingStations(
-          axiosInstance,
-          1 // TODO: Get the userId from AuthContext
+          axiosInstance
         );
         const formattedStations = formatStations(apiStations);
         setStations(formattedStations);
@@ -106,7 +105,7 @@ export default function OperatorPage() {
     };
 
     fetchStations();
-  }, [axiosInstance, refreshStationsTrigger]);
+  }, [refreshStationsTrigger]);
 
   // Simulate API call to fetch usage and energy data
   useEffect(() => {
@@ -174,15 +173,16 @@ export default function OperatorPage() {
   // Handle adding a new station
   const handleAddStation = async (stationData: {
     name: string;
+    address: string;
     latitude: number;
     longitude: number;
   }) => {
     try {
       const newStation: ChargingStationRequest = {
         name: stationData.name,
+        address: stationData.address,
         latitude: stationData.latitude,
-        longitude: stationData.longitude,
-        operatorId: 1, // TODO: Get the userId from AuthContext
+        longitude: stationData.longitude
       };
       const result = await postChargingStation(axiosInstance, newStation);
       console.log("New charging station added:", result);
@@ -190,7 +190,7 @@ export default function OperatorPage() {
       console.error("Error adding new station:", error);
     }
     setAddStationModalOpen(false);
-    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh 
+    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh
   };
 
   // Handle adding a new charging slot
@@ -216,6 +216,7 @@ export default function OperatorPage() {
               </label>
             </div>
             <button
+              data-testid="add-station"
               onClick={() => setAddStationModalOpen(true)}
               className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-2 rounded-md text-lg"
             >
@@ -232,6 +233,7 @@ export default function OperatorPage() {
             {filteredStations.length > 0 ? (
               filteredStations.map((station, index) => (
                 <EVCard
+                  data-testid={`station-card-index-${index}`}
                   key={index}
                   title={station.title}
                   address={station.address}
@@ -240,7 +242,7 @@ export default function OperatorPage() {
                 />
               ))
             ) : (
-              <div className="mt-5 text-gray-500 text-2xl">
+              <div className="mt-5 text-gray-500 text-2xl" data-testid="no-stations-message">
                 No stations found
               </div>
             )}
