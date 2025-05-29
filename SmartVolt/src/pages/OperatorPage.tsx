@@ -22,7 +22,7 @@ type Station = {
 };
 
 export default function OperatorPage() {
-  const { axiosInstance, login } = useAuth();
+  const { axiosInstance } = useAuth();
   const [stations, setStations] = useState<Station[]>([]);
   const [filteredStations, setFilteredStations] = useState<Station[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -105,7 +105,7 @@ export default function OperatorPage() {
     };
 
     fetchStations();
-  }, [axiosInstance, refreshStationsTrigger]);
+  }, [refreshStationsTrigger]);
 
   // Simulate API call to fetch usage and energy data
   useEffect(() => {
@@ -153,20 +153,6 @@ export default function OperatorPage() {
     };
     fetchUsageData();
     fetchEnergyData();
-
-
-    // TODO: remove it!
-    const loginSync = async () => {
-      // Simulate a login action
-      console.log("Simulating login...");
-      await login({
-        email: "johndoe@example.com",
-        password: "password123"
-      })
-      console.log("Logged in successfully");
-    }
-    loginSync();
-    console.log("Fetching stations and data...");
   }, []);
 
   // Filter when search term changes

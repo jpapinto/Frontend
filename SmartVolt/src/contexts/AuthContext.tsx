@@ -67,7 +67,12 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
           Cookies.set(tokenName, response.data.token, { expires: 15, secure: false, sameSite: 'strict' });
           axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${response.data.token}`;
 
-          // navigate('/service/home'); // navigate to home page
+          if (response.data.roles.includes("ROLE_STATION_OPERATOR")) {
+            navigate('/operator'); // navigate to station page
+          } else {
+            navigate("/service/stations-map")
+          }
+
       } catch (error) {
           console.log('Login error:', error);
           throw error;
