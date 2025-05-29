@@ -1,3 +1,16 @@
+interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+interface LoginResponse {
+  token: string;
+  userId: number;
+  name: string;
+  email: string;
+  roles: string[];
+}
+
 interface Operator {
   userId: number;
   name: string;
@@ -18,9 +31,9 @@ interface ChargingStation {
 
 interface ChargingStationRequest {
     name: string;
+    address: string;
     latitude: number;
     longitude: number;
-    operatorId: number;
 }
 
-export type { Operator, ChargingStation, ChargingStationRequest };
+export type { Operator, ChargingStation, ChargingStationRequest, LoginCredentials, LoginResponse };

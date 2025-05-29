@@ -1,17 +1,20 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import axios from "axios";
-// import { useNavigate } from 'react-router-dom';
-// import {
-//   type LoginCredentials,
-//   logInAPI,
-//   logOutAPI,
-//   refreshToken,
-// } from '../api';
+import { useNavigate } from "react-router-dom";
+import Cookies from "js-cookie";
+
+import {
+  type LoginCredentials
+} from '../api';
+import {
+  logInAPI,
+  logOutAPI,
+} from '../api';
 
 interface AuthContextType {
   axiosInstance: any;
-  //   login: (credentials: LoginCredentials) => Promise<void>;
-  //   logout: () => void;
+    login: (credentials: LoginCredentials) => Promise<void>;
+    logout: () => void;
   // other methods like signup, reset password, etc.
 }
 
@@ -22,7 +25,9 @@ interface AuthProviderProps {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const AuthProvider = ({ children }: AuthProviderProps) => {
-  //   const navigate = useNavigate();
+  const tokenName = "sv_token";
+  const navigate = useNavigate();
+  const [token, setToken] = useState<string>(Cookies.get(tokenName) || "");
 
   const host_protocol = "http";
   const host_name = "localhost";
@@ -33,56 +38,56 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   // axios config
   const axiosInstance = axios.create({
     baseURL: host_url,
-    // withCredentials: true,
+    headers: {
+      "Content-Type": "application/json",
+    },
   });
 
-  //   axiosInstance.interceptors.response.use(
-  //     (response) => response,
-  //     async (error) => {
-  //       if (error.response?.status === 401) {
-  //         if (error.config.url === '/auth/refresh-token') {
-  //           navigate('/login');
-  //         } else{
-  //           try {
-  //             await refreshToken(axiosInstance);
-  //             return axiosInstance.request(error.config);
-  //           } catch (error) {
-  //             navigate('/login');
-  //           }
-  //         }
-  //       }
-  //       return Promise.reject(error);
-  //     }
-  //   );
 
-  //   // login method
-  //   const login = async (credentials: LoginCredentials) => {
-  //     try {
-  //         const formData = new URLSearchParams();
-  //         formData.append('username', credentials.username);
-  //         formData.append('password', credentials.password);
-  //         await logInAPI(axiosInstance, formData);
-  //         navigate('/service/home'); // navigate to home page
-  //     } catch (error) {
-  //         console.log('Login error:', error);
-  //         throw error;
-  //     }
-  //   };
+  if (token) {
+    axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+  }
 
-  //   // logout method
-  //   const logout = async () => {
-  //     try {
-  //       await logOutAPI(axiosInstance);
-  //       navigate('/login'); // navigate to login page
-  //     } catch (error) {
-  //       console.log('Logout error:', error);
-  //     }
-  //   };
+  axiosInstance.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      if (error.response?.status === 401) {
+          navigate('/login');
+      }
+      return Promise.reject(error);
+    }
+  );
+
+    // login method
+    const login = async (credentials: LoginCredentials) => {
+      try {
+          const response = await logInAPI(axiosInstance, credentials.email, credentials.password);
+
+          setToken(response.data.token);
+          Cookies.set(tokenName, response.data.token, { expires: 15, secure: false, sameSite: 'strict' });
+          axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${response.data.token}`;
+
+          // navigate('/service/home'); // navigate to home page
+      } catch (error) {
+          console.log('Login error:', error);
+          throw error;
+      }
+    };
+
+    // logout method
+    const logout = async () => {
+      try {
+        await logOutAPI(axiosInstance);
+        navigate('/login'); // navigate to login page
+      } catch (error) {
+        console.log('Logout error:', error);
+      }
+    };
 
   const value = {
     axiosInstance,
-    // login,
-    // logout,
+    login,
+    logout,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

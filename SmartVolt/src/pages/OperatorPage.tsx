@@ -22,7 +22,7 @@ type Station = {
 };
 
 export default function OperatorPage() {
-  const { axiosInstance } = useAuth();
+  const { axiosInstance, login } = useAuth();
   const [stations, setStations] = useState<Station[]>([]);
   const [filteredStations, setFilteredStations] = useState<Station[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -93,8 +93,7 @@ export default function OperatorPage() {
     const fetchStations = async () => {
       try {
         const apiStations: ChargingStation[] = await getChargingStations(
-          axiosInstance,
-          1 // TODO: Get the userId from AuthContext
+          axiosInstance
         );
         const formattedStations = formatStations(apiStations);
         setStations(formattedStations);
@@ -154,6 +153,20 @@ export default function OperatorPage() {
     };
     fetchUsageData();
     fetchEnergyData();
+
+
+    // TODO: remove it!
+    const loginSync = async () => {
+      // Simulate a login action
+      console.log("Simulating login...");
+      await login({
+        email: "johndoe@example.com",
+        password: "password123"
+      })
+      console.log("Logged in successfully");
+    }
+    loginSync();
+    console.log("Fetching stations and data...");
   }, []);
 
   // Filter when search term changes
@@ -174,15 +187,16 @@ export default function OperatorPage() {
   // Handle adding a new station
   const handleAddStation = async (stationData: {
     name: string;
+    address: string;
     latitude: number;
     longitude: number;
   }) => {
     try {
       const newStation: ChargingStationRequest = {
         name: stationData.name,
+        address: stationData.address,
         latitude: stationData.latitude,
-        longitude: stationData.longitude,
-        operatorId: 1, // TODO: Get the userId from AuthContext
+        longitude: stationData.longitude
       };
       const result = await postChargingStation(axiosInstance, newStation);
       console.log("New charging station added:", result);
