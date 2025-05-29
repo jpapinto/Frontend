@@ -30,6 +30,7 @@ const ActivationModal: React.FC<ActivationModalProps> = ({
             Cancel
           </button>
           <button
+            data-testid="confirm-activation-button"
             onClick={handleConfirmActivation}
             className="px-4 py-2 text-lg rounded-md bg-blue-primary text-white hover:bg-blue-primary-hover cursor-pointer"
           >

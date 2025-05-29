@@ -73,6 +73,7 @@ export default function OperatorPage() {
         </button>,
         station.availability ? (
             <button
+            key="deactivate"
             data-testid="station-card-deactivate"
             onClick={() => {
               selectedStationIdRef.current = station.stationId;
@@ -85,6 +86,7 @@ export default function OperatorPage() {
           ) : (
             <button
             key="activate"
+            data-testid="station-card-activate"
             onClick={() => {
               selectedStationIdRef.current = station.stationId;
               setActivationModalOpen(true);
