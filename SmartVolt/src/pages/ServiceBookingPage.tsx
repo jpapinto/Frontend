@@ -152,8 +152,12 @@ export default function ServiceBookingPage() {
       return;
     }
 
+    // get the driver ID from axiosInstance
+
+    console.log("Driver ID:", axiosInstance.defaults.headers.common["driverId"]);
+
     const booking: BookingRequest = {
-      driverId: 1, // TODO: fetch from AuthContext
+      driverId: Number(axiosInstance.defaults.headers.common["driverId"]),
       slotId: selectedSlot.slotId,
       startTime: startTime,
     };
