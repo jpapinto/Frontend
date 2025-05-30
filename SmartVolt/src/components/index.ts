@@ -26,9 +26,12 @@ export { default as EVCard } from "./EVCard/EVCard";
 export { default as ActionModal } from "./Modals/ActionModal";
 export { default as AddStationModal } from "./Modals/AddStationModal";
 export { default as DeactivationModal } from "./Modals/DeactivationModal";
+export { default as ActivationModal } from "./Modals/ActivationModal";
 export { default as AddChargingSlotModal } from "./Modals/AddChargingSlotModal";
 export { default as ProgressBar } from "./ProgressBar/ProgressBar";
 export { default as BarChart } from "./BarChart/BarChart";
 export { default as ProfileDetails } from "./ProfileDetails/ProfileDetails";
+export { default as LoginForms } from "./Login/LoginForms";
+
 
 export { default as CustomAreaChart } from "./Charts/CustomAreaChart";

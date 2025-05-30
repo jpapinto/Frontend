@@ -1,14 +1,22 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   MainLayout,
   SearchBar,
   EVCard,
   AddStationModal,
   DeactivationModal,
+  ActivationModal,
   AddChargingSlotModal,
   CustomAreaChart,
 } from "../components";
 import { FaCirclePlus } from "react-icons/fa6";
+import { useAuth } from "../contexts/AuthContext";
+import {
+  postChargingStation,
+  getChargingStations,
+  updateChargingStationStatus,
+} from "../api";
+import type { ChargingStation, ChargingStationRequest } from "../api";
 
 type Station = {
   id: number;
@@ -19,60 +27,97 @@ type Station = {
 };
 
 export default function OperatorPage() {
+  const { axiosInstance } = useAuth();
   const [stations, setStations] = useState<Station[]>([]);
+  const [filteredStations, setFilteredStations] = useState<Station[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [usageData, setUsageData] = useState<any[]>([]);
   const [energyData, setEnergyData] = useState<any[]>([]);
   const [totalSessions, setTotalSessions] = useState(0);
   const [totalEnergy, setTotalEnergy] = useState(0);
   const [averageSessions, setAverageSessions] = useState(0);
   const [averageEnergy, setAverageEnergy] = useState(0);
-  const [filteredStations, setFilteredStations] = useState<Station[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   const [isDeactivationModalOpen, setDeactivationModalOpen] = useState(false);
+  const [isActivationModalOpen, setActivationModalOpen] = useState(false);
   const [isAddStationModalOpen, setAddStationModalOpen] = useState(false);
   const [isAddChargingSlotModalOpen, setAddChargingSlotModalOpen] =
     useState(false);
+  const [refreshStationsTrigger, setRefreshStationsTrigger] = useState(0);
+  const selectedStationIdRef = useRef<number | null>(null);
+
+  const formatStations = (stations: ChargingStation[]): Station[] => {
+    return stations.map((station) => ({
+      id: station.stationId,
+      title: station.name,
+      address: station.address,
+      labels: [
+        {
+          text: station.availability ? "Active" : "Inactive",
+          color: station.availability
+            ? "bg-green-200 text-green-800"
+            : "bg-red-200 text-red-800",
+        },
+        {
+          text: `${station.slots.length} Slots`,
+          color: "bg-blue-200 text-blue-800",
+        },
+      ],
+      actions: [
+        <button
+          data-testid="station-card-add-slot"
+          onClick={() => setAddChargingSlotModalOpen(true)}
+          className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg flex items-center justify-center"
+        >
+          <FaCirclePlus className="mr-2" />
+          <span>Add Slot</span>
+        </button>,
+        station.availability ? (
+            <button
+            key="deactivate"
+            data-testid="station-card-deactivate"
+            onClick={() => {
+              selectedStationIdRef.current = station.stationId;
+              setDeactivationModalOpen(true);
+            }}
+            className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg w-32"
+            >
+            Deactivate
+            </button>
+          ) : (
+            <button
+            key="activate"
+            data-testid="station-card-activate"
+            onClick={() => {
+              selectedStationIdRef.current = station.stationId;
+              setActivationModalOpen(true);
+            }}
+            className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg w-32"
+            >
+            Activate
+            </button>
+        ),
+      ],
+    }));
+  };
 
   // Simulate API call to fetch stations
   useEffect(() => {
     const fetchStations = async () => {
-      // Simulated delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // Example data
-      const mockData = Array.from({ length: 10 }, (_, index) => ({
-        id: index,
-        title: `EV Station ${index + 1}`,
-        address: `Address ${index + 1}, Springfield, IL`,
-        labels: [
-          { text: "Active", color: "bg-green-200 text-green-800" },
-          { text: "2 Slots", color: "bg-blue-200 text-blue-800" },
-        ],
-        actions: [
-          <button
-            key="add_slot"
-            onClick={() => setAddChargingSlotModalOpen(true)}
-            className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg flex items-center justify-center"
-          >
-            <FaCirclePlus className="mr-2" />
-            <span>Add Slot</span>
-          </button>,
-          <button
-            key="deactivate"
-            onClick={() => setDeactivationModalOpen(true)}
-            className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg"
-          >
-            Deactivate
-          </button>,
-        ],
-      }));
-
-      setStations(mockData);
-      setFilteredStations(mockData);
+      try {
+        const apiStations: ChargingStation[] = await getChargingStations(
+          axiosInstance
+        );
+        const formattedStations = formatStations(apiStations);
+        setStations(formattedStations);
+        setFilteredStations(formattedStations);
+      } catch (error) {
+        console.error("Error fetching stations:", error);
+        return;
+      }
     };
 
     fetchStations();
-  }, []);
+  }, [refreshStationsTrigger]);
 
   // Simulate API call to fetch usage and energy data
   useEffect(() => {
@@ -131,17 +176,65 @@ export default function OperatorPage() {
   }, [searchTerm, stations]);
 
   // Handle deactivation
-  const handleDeactivation = (reason: string) => {
-    // Logic to deactivate the charging station with the provided reason
-    console.log("Deactivating station with reason:", reason);
+  const handleDeactivation = async (reason: string) => {
+    try {
+      await updateChargingStationStatus(
+        axiosInstance,
+        selectedStationIdRef.current!,
+        false
+      );
+    } catch (error) {
+      console.error("Error deactivating station:", error);
+      return;
+    }
+    console.log(
+      "Deactivating station",
+      selectedStationIdRef.current,
+      "for reason:",
+      reason
+    );
     setDeactivationModalOpen(false);
+    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh
+  };
+
+  // Handle activation
+  const handleActivation = async () => {
+    try {
+      await updateChargingStationStatus(
+        axiosInstance,
+        selectedStationIdRef.current!,
+        true
+      );
+    } catch (error) {
+      console.error("Error activating station:", error);
+      return;
+    }
+    console.log("Activating station", selectedStationIdRef.current);
+    setActivationModalOpen(false);
+    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh
   };
 
   // Handle adding a new station
-  const handleAddStation = (stationData: { name: string; address: string }) => {
-    // Logic to add a new charging station using the received data
-    console.log("New charging station added:", stationData);
+  const handleAddStation = async (stationData: {
+    name: string;
+    address: string;
+    latitude: number;
+    longitude: number;
+  }) => {
+    try {
+      const newStation: ChargingStationRequest = {
+        name: stationData.name,
+        address: stationData.address,
+        latitude: stationData.latitude,
+        longitude: stationData.longitude
+      };
+      const result = await postChargingStation(axiosInstance, newStation);
+      console.log("New charging station added:", result);
+    } catch (error) {
+      console.error("Error adding new station:", error);
+    }
     setAddStationModalOpen(false);
+    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh
   };
 
   // Handle adding a new charging slot
@@ -167,6 +260,7 @@ export default function OperatorPage() {
               </label>
             </div>
             <button
+              data-testid="add-station"
               onClick={() => setAddStationModalOpen(true)}
               className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-2 rounded-md text-lg"
             >
@@ -180,15 +274,22 @@ export default function OperatorPage() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
           <div className="mt-5 flex-1 overflow-y-scroll space-y-4 pr-6">
-            {filteredStations.map((station, index) => (
-              <EVCard
-                key={index}
-                title={station.title}
-                address={station.address}
-                labels={station.labels}
-                actions={station.actions}
-              />
-            ))}
+            {filteredStations.length > 0 ? (
+              filteredStations.map((station, index) => (
+                <EVCard
+                  data-testid={`station-card-index-${index}`}
+                  key={index}
+                  title={station.title}
+                  address={station.address}
+                  labels={station.labels}
+                  actions={station.actions}
+                />
+              ))
+            ) : (
+              <div className="mt-5 text-gray-500 text-2xl" data-testid="no-stations-message">
+                No stations found
+              </div>
+            )}
           </div>
         </div>
         <div className="flex-1 p-10 flex flex-col">
@@ -248,6 +349,11 @@ export default function OperatorPage() {
         isOpen={isDeactivationModalOpen}
         onClose={() => setDeactivationModalOpen(false)}
         onConfirm={handleDeactivation}
+      />
+      <ActivationModal
+        isOpen={isActivationModalOpen}
+        onClose={() => setActivationModalOpen(false)}
+        onConfirm={handleActivation}
       />
       <AddStationModal
         isOpen={isAddStationModalOpen}

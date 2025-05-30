@@ -1,0 +1,12 @@
+FROM node:alpine
+
+WORKDIR /app
+
+COPY SmartVolt/package*.json ./SmartVolt/
+
+WORKDIR /app/SmartVolt
+RUN npm install
+
+COPY SmartVolt ./SmartVolt
+
+CMD ["npm", "run", "dev", "--", "--host"]
