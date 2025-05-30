@@ -16,8 +16,8 @@ const LoginForms: React.FC = () => {
             // Simulate a login action
             console.log("Simulating login...");
             await login({
-            email: "johndoe@example.com",
-            password: "password123"
+            email: email,
+            password: password
             })
             console.log("Logged in successfully");
         }
