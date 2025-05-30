@@ -37,7 +37,6 @@ interface ChargingStationRequest {
 }
 
 interface BookingRequest {
-    driverId: number;
     slotId: number;
     startTime: string;
 }
