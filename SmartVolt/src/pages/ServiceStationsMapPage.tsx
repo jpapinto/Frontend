@@ -44,7 +44,8 @@ export default function ServiceStationsMapPage() {
     stationID: string, 
     stationName: string, 
     address: string,
-    chargingSpeeds: string[]
+    chargingSpeeds: string[],
+    selectedCategoriesTitles: string[]
   ) => { 
     navigate("/booking", 
       { 
