@@ -1,4 +1,8 @@
-export { getChargingStations, postChargingStation } from "./api-consumer";
+export {
+  getChargingStations,
+  postChargingStation,
+  updateChargingStationStatus,
+} from "./api-consumer";
 
 export type {
   Operator,

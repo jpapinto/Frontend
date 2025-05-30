@@ -38,6 +38,7 @@ const DeactivationModal: React.FC<DeactivationModalProps> = ({
             Cancel
           </button>
           <button
+            data-testid="confirm-deactivation-button"
             onClick={handleConfirmDeactivation}
             disabled={!isFormValid}
             className={`px-4 py-2 text-lg rounded-md ${
@@ -56,6 +57,7 @@ const DeactivationModal: React.FC<DeactivationModalProps> = ({
             Reason for deactivation
           </span>
           <select
+            data-testid="deactivation-reason-select"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             className="w-full rounded-md border border-gray-300 bg-white px-4 py-3 text-md text-gray-500 transition duration-150 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-200"

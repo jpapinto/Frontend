@@ -72,4 +72,20 @@ const getChargingStations = async (
   }
 };
 
-export { getChargingStations, postChargingStation, logInAPI, logOutAPI };
+const updateChargingStationStatus = async (
+  axiosInstance: AxiosInstance,
+  stationId: number,
+  status: boolean
+) => {
+  try {
+    const response = await axiosInstance.patch<ChargingStation>(
+      `/stations/${stationId}/status?activate=${status}`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error updating charging station status:", error);
+    throw error;
+  }
+}
+
+export { getChargingStations, postChargingStation, updateChargingStationStatus, logInAPI, logOutAPI };
