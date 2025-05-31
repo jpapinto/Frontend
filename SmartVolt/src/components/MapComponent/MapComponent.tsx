@@ -136,10 +136,11 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
       zoom={startPosition.zoom}
       scrollWheelZoom={true}
       className="w-full h-full rounded-lg shadow-md"
-      data-testid="station-map-container"
     >
       <MapMemoryWrapper></MapMemoryWrapper>
       <TileLayer
+            data-testid="station-map-container"
+
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       />

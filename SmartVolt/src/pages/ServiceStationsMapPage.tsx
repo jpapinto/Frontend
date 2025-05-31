@@ -115,6 +115,7 @@ export default function ServiceStationsMapPage() {
 
   const viewModeButton = (
     <button
+      data-testid="toggle-view-mode-button"
       className={`w-full px-4 py-2 text-white rounded transition-colors duration-200 ${
         viewMode === "markers" ? "bg-blue-600 hover:bg-blue-700" : "bg-blue-800 hover:bg-blue-900"
       }`}
