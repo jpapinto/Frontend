@@ -9,6 +9,6 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
-    allowedHosts: ['deti-tqs-21.ua.pt']
+    allowedHosts: ['deti-tqs-21.ua.pt', 'host.testcontainers.internal']
   }
 })
