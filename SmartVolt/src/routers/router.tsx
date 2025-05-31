@@ -7,7 +7,6 @@ export default function AppRoutes() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
-      <Route path="/map" element={<ServiceStationsMapPage />} />
       <Route path="/booking" element={<ServiceBookingPage />} />
       <Route path="/payment" element={<ServicePaymentPage />} />
 

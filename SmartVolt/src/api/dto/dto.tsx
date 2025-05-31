@@ -36,4 +36,45 @@ interface ChargingStationRequest {
     longitude: number;
 }
 
-export type { Operator, ChargingStation, ChargingStationRequest, LoginCredentials, LoginResponse };
+interface BookingRequest {
+    slotId: number;
+    startTime: string;
+}
+
+interface BookingResponse {
+  bookingId: number;
+  slot: {
+    power: number;
+    pricePerKWh: number;
+    chargingSpeed: string;
+    station: {
+      name: string;
+      address: string;
+    };
+  };
+}
+
+interface ChargingStationResponse {
+  stationId: number;
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  stationSlotChargingSpeeds: string[];
+}
+
+interface ChargingStationsResponse {
+  stations: ChargingStationResponse[];
+}
+
+interface AvailableSlot {
+  slotId: number;
+  startTime: string;
+}
+
+interface ChargingSlotsResponse {
+  availableSlotMapping: AvailableSlot[];
+  pricePerKWh: number;
+}
+
+export type { Operator, ChargingStation, ChargingStationRequest, LoginCredentials, LoginResponse, BookingRequest, BookingResponse, ChargingStationsResponse, AvailableSlot, ChargingSlotsResponse };

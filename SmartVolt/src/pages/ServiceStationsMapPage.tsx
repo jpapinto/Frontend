@@ -1,43 +1,120 @@
 import { useNavigate } from "react-router-dom";
 import { CheckboxFilter, MainLayout, MapComponent } from "../components";
 import { useEffect, useState } from "react";
+import { getChargingStationsByChargingSpeed } from "../api";
+import { useAuth } from "../contexts/AuthContext";
+
+type MarkerType = {
+  latlng: { latitude: number; longitude: number };
+  address: string;
+  title: string;
+  stationID: string;
+  callable: () => void;
+};
+
 
 export default function ServiceStationsMapPage() {
+  const SLOW_LABEL = "Slow";
+  const MEDIUM_LABEL = "Medium";
+  const FAST_LABEL = "Fast";
+  const SLOW_CHARGING_POWER = "10 kW";
+  const MEDIUM_CHARGING_POWER = "20 kW";
+  const LATITUDE_DEFAULT = 40.643605;
+  const LONGITUDE_DEFAULT = -8.647361;
+  const ZOOM_DEFAULT = 13;
+
+  const { axiosInstance } = useAuth();
   const navigate = useNavigate();
-  const [categoriesTitles] = useState<string[]>(["Slow", "Medium", "Fast"]);
+  const [categoriesTitles] = useState<string[]>([SLOW_LABEL, MEDIUM_LABEL, FAST_LABEL]);
   const [descriptions] = useState<Record<string, string>>({
-    Slow: "Slow charging stations - below 7kW",
-    Medium: "Medium charging stations - between 7kW and 22kW",
-    Fast: "Fast charging stations - above 22kW",
+    Slow: `Slow charging stations - below ${SLOW_CHARGING_POWER}`,
+    Medium: `Medium charging stations - between ${SLOW_CHARGING_POWER} and ${MEDIUM_CHARGING_POWER}`,
+    Fast: `Fast charging stations - above ${MEDIUM_CHARGING_POWER}`,
   });
 
   const [selectedCategoriesTitles, setSelectedCategoriesTitles] = useState<string[]>(
   localStorage.getItem("selectedCategories")
     ? JSON.parse(localStorage.getItem("selectedCategories") || "[]")
-    : ["Slow", "Medium", "Fast"] // Start with all selected
+    : [SLOW_LABEL, MEDIUM_LABEL, FAST_LABEL]
   );
-  const [filteredMarkers, setFilteredMarkers] = useState<any[]>([]);
+  const [filteredMarkers, setFilteredMarkers] = useState<MarkerType[]>([]);
 
-  const allStations = [
-    { latlng: { latitude: 40.613605, longitude: -8.647361 }, title: "Station 1", stationID: "1", category: "Slow", callable: () => navigate("/booking") },
-    { latlng: { latitude: 40.623605, longitude: -8.647361 }, title: "Station 2", stationID: "2", category: "Medium", callable: () => navigate("/booking") },
-    { latlng: { latitude: 40.6343605, longitude: -8.647361 }, title: "Station 3", stationID: "3", category: "Fast", callable: () => navigate("/booking") },
-    { latlng: { latitude: 40.643205, longitude: -8.657361 }, title: "Station 4", stationID: "4", category: "Slow", callable: () => navigate("/booking") },
-    { latlng: { latitude: 40.623605, longitude: -8.637361 }, title: "Station 5", stationID: "5", category: "Medium", callable: () => navigate("/booking") },
-  ];
+  const handleNavigateToBooking = (
+    stationID: string, 
+    stationName: string, 
+    address: string,
+    chargingSpeeds: string[],
+    selectedCategoriesTitles: string[]
+  ) => { 
+    navigate("/booking", 
+      { 
+        state: { 
+          stationID: stationID,
+          stationName: stationName,
+          address: address,
+          selectedCategoriesTitles,
+          chargingSpeedsSelected: chargingSpeeds,
+        }
+      }
+    );};
+
+  useEffect(() => {
+  const fetchStations = async () => {
+    if (selectedCategoriesTitles.length === 0) {
+      // Clear the map if no filters are selected
+      setFilteredMarkers([]);
+      return;
+    }
+
+    try {
+      const response = await getChargingStationsByChargingSpeed(
+        axiosInstance,
+        selectedCategoriesTitles
+      );
+
+      console.log("Fetched stations:", response.stations);
+
+      const stationsWithCallable = response.stations.map(station => ({
+        latlng: {
+          latitude: station.latitude,
+          longitude: station.longitude,
+        },
+        address: station.address,
+        title: station.name,
+        stationID: station.stationId.toString(),
+        callable: () => handleNavigateToBooking(
+          station.stationId.toString(), 
+          station.name, 
+          station.address,
+          station.stationSlotChargingSpeeds,
+          selectedCategoriesTitles
+        ),
+      }));
+
+      setFilteredMarkers(stationsWithCallable);
+    } catch (error) {
+      console.error("Failed to fetch stations:", error);
+    }
+  };
+
+  fetchStations();
+  localStorage.setItem("selectedCategories", JSON.stringify(selectedCategoriesTitles));
+}, [selectedCategoriesTitles]);
+
 
   const [viewMode, setViewMode] = useState<"markers" | "heatmap">(
     localStorage.getItem("viewMode") === "markers" ? "markers" : "heatmap"
   );
 
   const startPosition = {
-    latitude: parseFloat(localStorage.getItem("latitude") ?? "40.643605"),
-    longitude: parseFloat(localStorage.getItem("longitude") ?? "-8.647361"),
-    zoom: parseInt(localStorage.getItem("zoom") ?? "13"),
+    latitude: parseFloat(localStorage.getItem("latitude") ?? LATITUDE_DEFAULT.toString()),
+    longitude: parseFloat(localStorage.getItem("longitude") ?? LONGITUDE_DEFAULT.toString()),
+    zoom: parseInt(localStorage.getItem("zoom") ?? ZOOM_DEFAULT.toString(), 10),
   };
 
   const viewModeButton = (
     <button
+      data-testid="toggle-view-mode-button"
       className={`w-full px-4 py-2 text-white rounded transition-colors duration-200 ${
         viewMode === "markers" ? "bg-blue-600 hover:bg-blue-700" : "bg-blue-800 hover:bg-blue-900"
       }`}
@@ -51,25 +128,18 @@ export default function ServiceStationsMapPage() {
     </button>
   );
 
-  // Filter markers based on selected categories
-  useEffect(() => {
-    const filtered = allStations.filter(station => selectedCategoriesTitles.includes(station.category));
-    setFilteredMarkers(filtered);
-
-    localStorage.setItem("selectedCategories", JSON.stringify(selectedCategoriesTitles));
-  }, [selectedCategoriesTitles]);
-
   return (
     <MainLayout>
       <div className="flex flex-col md:flex-row min-h-screen bg-gray-100 p-2 gap-2">
         <CheckboxFilter
+          data-testid="charging-speed-filter-section"
           categories={categoriesTitles}
           descriptions={descriptions}
           selectedCategories={selectedCategoriesTitles} // pass selected categories
           setSelectedCategories={setSelectedCategoriesTitles} // allow updating selected categories
           viewModeButton={viewModeButton}
         />
-        <div className="flex-grow bg-white shadow-md rounded-lg p-4">
+        <div className="flex-grow bg-white shadow-md rounded-lg p-4" data-testid="map-component-container">
           <MapComponent
             markers={filteredMarkers}
             startPosition={startPosition}

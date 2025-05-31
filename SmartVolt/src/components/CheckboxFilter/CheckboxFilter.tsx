@@ -6,6 +6,7 @@ interface CheckboxFilterProps {
   selectedCategories: string[];
   setSelectedCategories: (categories: string[]) => void;
   viewModeButton?: React.ReactNode;
+  "data-testid"?: string; // Add this prop to accept data-testid
 }
 
 const CheckboxFilter: React.FC<CheckboxFilterProps> = ({
@@ -14,6 +15,7 @@ const CheckboxFilter: React.FC<CheckboxFilterProps> = ({
   selectedCategories,
   setSelectedCategories,
   viewModeButton,
+  "data-testid": testId, // Destructure it
 }) => {
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -54,12 +56,13 @@ const CheckboxFilter: React.FC<CheckboxFilterProps> = ({
             localStorage.setItem("FiltersExpanded", "true");
           }
       }}
+      data-testid={testId} // Apply the passed data-testid here
       className={`rounded-lg shadow-md p-4 bg-white transition-all duration-300
         ${expanded ? "w-full sm:w-64" : "w-min cursor-pointer"}`}
       style={{ height }}
     >
       <div className="flex justify-between items-center">
-        {expanded && <span className="text-lg font-bold">{ "Filter by" }</span>}
+        {expanded && <span className="text-lg font-bold" data-testid="filter-by-title">{ "Filter by" }</span>}
         <button
           onClick={() =>
             {
@@ -68,12 +71,13 @@ const CheckboxFilter: React.FC<CheckboxFilterProps> = ({
             }
           } // Clicking arrow toggles expanded state
           className="p-2 focus:outline-none"
+          data-testid="filter-expand-collapse-button"
         >
-          {expanded ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+          {expanded ? <ChevronLeft size={20} data-testid="filter-chevron-left"/> : <ChevronRight size={20} data-testid="filter-chevron-right"/>}
         </button>
       </div>
       {expanded && (
-        <div className="mt-2 space-y-4">
+        <div className="mt-2 space-y-4" data-testid="filter-options-container">
           {/* Select All Checkbox */}
           <label className="flex items-center space-x-2 cursor-pointer">
             <input
@@ -81,8 +85,9 @@ const CheckboxFilter: React.FC<CheckboxFilterProps> = ({
               className="w-5 h-5 border-gray-400 rounded-sm"
               checked={allSelected}
               onChange={toggleAll}
+              data-testid="filter-select-all-checkbox"
             />
-            <span>{"Select All"}</span>
+            <span data-testid="filter-select-all-label">{"Select All"}</span>
           </label>
 
           {/* Individual Checkboxes */}
@@ -93,12 +98,13 @@ const CheckboxFilter: React.FC<CheckboxFilterProps> = ({
                 className="w-5 h-5 border-gray-400 rounded-sm"
                 checked={selectedCategories.includes(category)}
                 onChange={() => toggleCategory(category)}
+                data-testid={`filter-checkbox-${category.toLowerCase()}`} // Add dynamic data-testid (e.g., filter-checkbox-slow)
               />
-              <span>{category}</span>
+              <span data-testid={`filter-label-${category.toLowerCase()}`}>{category}</span>
               {descriptions[category] && (
                 <div className="relative group">
-                  <Info size={16} className="text-gray-500 cursor-help" />
-                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block bg-gray-700 text-white text-xs rounded py-1 px-2 z-10 whitespace-nowrap">
+                  <Info size={16} className="text-gray-500 cursor-help" data-testid={`filter-info-icon-${category.toLowerCase()}`}/>
+                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block bg-gray-700 text-white text-xs rounded py-1 px-2 z-10 whitespace-nowrap" data-testid={`filter-info-tooltip-${category.toLowerCase()}`}>
                     {descriptions[category]}
                   </div>
                 </div>
@@ -110,7 +116,7 @@ const CheckboxFilter: React.FC<CheckboxFilterProps> = ({
       )}
 
       {expanded && viewModeButton && (
-        <div className="mt-10">{viewModeButton}</div>
+        <div className="mt-10" data-testid="view-mode-button-container">{viewModeButton}</div>
       )}
 
     </div>

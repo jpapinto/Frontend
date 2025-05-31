@@ -1,88 +1,126 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { MainLayout, EVStationDetails, ScrollableOptionGrid, SimpleButton, ConfirmationModal, WarningModal  } from "../components";
+import { useAuth } from "../contexts/AuthContext";
+import { createBooking, getChargingSlotsByStationId } from "../api";
+import type { BookingRequest, AvailableSlot } from "../api";
+
+const NUMBER_NEXT_DATES = 14;
+
+const speedPriority: Record<string, number> = {
+  "Slow": 1,
+  "Medium": 2,
+  "Fast": 3,
+};
+
+const generateDateButtons = () => {
+  const result = [];
+  const today = new Date();
+
+  for (let i = 0; i < NUMBER_NEXT_DATES; i++) {
+    const date = new Date(today);
+    date.setDate(today.getDate() + i);
+    const firstLine = date.toLocaleDateString("en-US", { weekday: "long" });
+    const secondLine = date.toLocaleDateString("en-US", { month: "long", day: "2-digit" });
+    result.push({ firstLine, secondLine });
+  }
+
+  return result;
+};
 
 export default function ServiceBookingPage() {
+  const SLOW_LABEL = "Slow";
+  const MEDIUM_LABEL = "Medium";
+  const FAST_LABEL = "Fast";
+  const SLOW_CHARGING_POWER = "10 kW";
+  const MEDIUM_CHARGING_POWER = "20 kW";
+  const FAST_CHARGING_POWER = "30 kW";
+
+  const { axiosInstance } = useAuth();
   const navigate = useNavigate();
 
-  const [selectedDateIndex, setSelectedDateIndex] = useState<number | null>(null);
-  const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
-  const [selectedChargingSpeed, setSelectedChargingSpeed] = useState("Slow");
+  // Get the data from the previous page
+  const location = useLocation();
+  const selectedCategoriesTitles = location.state?.selectedCategoriesTitles ?? [];
+  const chargingSpeedsSelected = location.state?.chargingSpeedsSelected ?? [];
+  const speedsIntersection: string[] = chargingSpeedsSelected.filter((speed: string) => selectedCategoriesTitles.includes(speed));
+  const fastestSpeed = [...speedsIntersection].sort((a, b) => speedPriority[b] - speedPriority[a])[0] ?? "Slow";
+  const [selectedChargingSpeed, setSelectedChargingSpeed] = useState(fastestSpeed);
 
+  const stationID = location.state?.stationID;
+
+  const stationName = location.state?.stationName;
+
+  const address = location.state?.address;
+
+  const [selectedDateIndex, setSelectedDateIndex] = useState<number>(0);
+  const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
+  
   const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
-
-  const stationName = "Central Plaza Charging Station";
-  const address = "123 Main St, Springfield, IL";
   
-  const chargingSpeeds = [
-    { label: "Slow", power: "15 kW" },
-    { label: "Medium", power: "30 kW" },
-    { label: "Fast", power: "50 kW" },
+  const systemChargingSpeeds = [
+    { label: SLOW_LABEL, power: SLOW_CHARGING_POWER },
+    { label: MEDIUM_LABEL, power: MEDIUM_CHARGING_POWER },
+    { label: FAST_LABEL, power: FAST_CHARGING_POWER },
   ];
 
-  const slotButtonsPerSpeed: Record<string, { firstLine: string; secondLine: boolean }[]> = {
-    "Slow": [
-      { firstLine: "9:00 AM", secondLine: true },
-      { firstLine: "10:00 AM", secondLine: true },
-      { firstLine: "11:00 AM", secondLine: false },
-      { firstLine: "12:00 PM", secondLine: true },
-      { firstLine: "1:00 PM", secondLine: false },
-      { firstLine: "2:00 PM", secondLine: true },
-      { firstLine: "3:00 PM", secondLine: false },
-      { firstLine: "4:00 PM", secondLine: true },
-      { firstLine: "5:00 PM", secondLine: false },
-    ],
-    "Medium": [
-      { firstLine: "9:00 AM", secondLine: false },
-      { firstLine: "9:30 AM", secondLine: true },
-      { firstLine: "10:00 AM", secondLine: true },
-      { firstLine: "10:30 AM", secondLine: false },
-      { firstLine: "11:00 AM", secondLine: true },
-      { firstLine: "11:30 AM", secondLine: false },
-      { firstLine: "12:00 PM", secondLine: false },
-      { firstLine: "12:30 PM", secondLine: false },
-      { firstLine: "1:00 PM", secondLine: true },
-      { firstLine: "1:30 PM", secondLine: false },
-      { firstLine: "2:00 PM", secondLine: true },
-      { firstLine: "2:30 PM", secondLine: false },
-    ],
-    "Fast": [
-      { firstLine: "9:00 AM", secondLine: false },
-      { firstLine: "11:00 AM", secondLine: true },
-      { firstLine: "1:00 PM", secondLine: true },
-      { firstLine: "3:00 PM", secondLine: false },
-      { firstLine: "5:00 PM", secondLine: false },
-      { firstLine: "7:00 PM", secondLine: true },
-      { firstLine: "9:00 PM", secondLine: false },
-      { firstLine: "11:00 PM", secondLine: true },
-      { firstLine: "1:00 AM", secondLine: false },
-      { firstLine: "3:00 AM", secondLine: true },
-    ],
-  };
+  // Fetch available slots from the API
+  const [slotButtons, setSlotButtons] = useState<{ firstLine: string; secondLine: boolean; slotId?: number }[]>([]);
+  const [, setAvailableSlotData] = useState<AvailableSlot[]>([]);
 
-  const slotButtons = slotButtonsPerSpeed[selectedChargingSpeed] || [];
+  useEffect(() => {
+    const fetchSlots = async () => {
+      if (!stationID || !selectedChargingSpeed) return;
 
-  const dateButtons = [
-    { firstLine: "Monday", secondLine: "May 12" },
-    { firstLine: "Tuesday", secondLine: "May 13" },
-    { firstLine: "Wednesday", secondLine: "May 14" },
-    { firstLine: "Thursday", secondLine: "May 15" },
-    { firstLine: "Friday", secondLine: "May 16" },
-    { firstLine: "Saturday", secondLine: "May 17" },
-    { firstLine: "Sunday", secondLine: "May 18" },
-    { firstLine: "Monday", secondLine: "May 19" },
-    { firstLine: "Tuesday", secondLine: "May 20" },
-    { firstLine: "Wednesday", secondLine: "May 21" },
-    { firstLine: "Thursday", secondLine: "May 22" },
-    { firstLine: "Friday", secondLine: "May 23" },
-    { firstLine: "Saturday", secondLine: "May 24" },
-    { firstLine: "Sunday", secondLine: "May 25" },
-    { firstLine: "Monday", secondLine: "May 26" },
-    { firstLine: "Tuesday", secondLine: "May 27" },
-    { firstLine: "Wednesday", secondLine: "May 28" },
-    { firstLine: "Thursday", secondLine: "May 29" },
-  ];
+      const today = new Date();
+      const selectedDateISO = new Date(today);
+
+      selectedDateISO.setDate(today.getDate() + selectedDateIndex);
+      const formattedDate = selectedDateISO.toISOString().split("T")[0];
+
+      try {
+        const response = await getChargingSlotsByStationId(
+          axiosInstance,
+          stationID,
+          selectedChargingSpeed,
+          formattedDate
+        );
+
+        setAvailableSlotData(response.availableSlotMapping);
+
+        // Build 48 slots from 00:00 to 23:30
+        const fullDaySlots = Array.from({ length: 48 }, (_, i) => {
+          const hour = Math.floor(i / 2).toString().padStart(2, "0");
+          const minute = i % 2 === 0 ? "00" : "30";
+          return `${hour}:${minute}`;
+        });
+
+        const availableTimesMap = new Map<string, number>(); // time -> slotId
+        response.availableSlotMapping.forEach((slot) => {
+          const time = new Date(slot.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          availableTimesMap.set(time, slot.slotId);
+        });
+
+        const buttons = fullDaySlots.map((time) => ({
+          firstLine: time,
+          secondLine: availableTimesMap.has(time), // true/false availability
+          slotId: availableTimesMap.get(time),     // optional slotId
+        }));
+
+        setSlotButtons(buttons);
+      } catch (err) {
+        console.error("Failed to load available slots:", err);
+        setSlotButtons([]);
+        setAvailableSlotData([]);
+      }
+    };
+
+    fetchSlots();
+  }, [selectedDateIndex, selectedChargingSpeed]);
+
+
+  const dateButtons = generateDateButtons();
 
   const handleConfirmBooking = () => {
     if (selectedDateIndex === null || selectedSlotIndex === null) {
@@ -93,12 +131,49 @@ export default function ServiceBookingPage() {
   };
 
   const handleFinalConfirmation = () => {
-    const selectedDate = dateButtons[selectedDateIndex!];
-    const selectedSlot = slotButtons[selectedSlotIndex!];
-
-    console.log(`Booking confirmed for ${selectedDate.firstLine} ${selectedDate.secondLine} at ${selectedSlot.firstLine}`);
     setIsConfirmationModalOpen(false);
-    navigate("/payment");
+    const selectedSlotLabel = slotButtons[selectedSlotIndex!].firstLine;  // e.g., "11:00 AM"
+
+    // Convert to correct format for the API
+    const baseDate = new Date();
+    baseDate.setDate(baseDate.getDate() + selectedDateIndex);
+    const [hours, minutes] = selectedSlotLabel.split(":").map(Number);
+    baseDate.setHours(hours, minutes, 0, 0); // zero out seconds and ms
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const startTime = `${baseDate.getFullYear()}-${pad(baseDate.getMonth() + 1)}-${pad(baseDate.getDate())}T${pad(baseDate.getHours())}:${pad(baseDate.getMinutes())}:00`;
+
+    console.log("Start Time:", startTime);
+
+    // Call the API to create a booking
+    const selectedSlot = slotButtons[selectedSlotIndex!];
+    if (!selectedSlot.slotId) {
+      console.error("Slot ID not found for selected time");
+      return;
+    }
+
+    // get the driver ID from axiosInstance
+    const booking: BookingRequest = {
+      slotId: selectedSlot.slotId,
+      startTime: startTime,
+    };
+
+    createBooking(axiosInstance, booking)
+      .then((response) => {
+        const { bookingId, slot } = response;
+
+        navigate("/payment", {
+          state: {
+            stationName: slot.station.name,
+            startTime: startTime,
+            chargingPower: `${slot.power}`,
+            pricePerKWh: slot.pricePerKWh,
+            bookingId: bookingId,
+          },
+        });
+      })
+      .catch((error) => {
+        console.error("Error creating booking:", error);
+      });
   };
 
   const handleCloseWarningModal = () => setIsWarningModalOpen(false);
@@ -114,7 +189,7 @@ export default function ServiceBookingPage() {
         <div>
           <EVStationDetails
             stationName={stationName}
-            chargingSpeeds={chargingSpeeds}
+            chargingSpeeds={systemChargingSpeeds}
             selectedChargingSpeed={selectedChargingSpeed}
             setSelectedChargingSpeed={setSelectedChargingSpeed}
             address={address}
@@ -125,20 +200,29 @@ export default function ServiceBookingPage() {
               numberOfLinesToDisplay={3}
               buttons={dateButtons}
               selectedIndex={selectedDateIndex}
-              setSelectedIndex={setSelectedDateIndex}
+              setSelectedIndex={(index) => {
+                if (index !== null) {
+                  setSelectedDateIndex(index);
+                }}}
             />
           </div>
         </div>
 
         {/* Right Column */}
         <div>
-          <ScrollableOptionGrid
-            gridTitle="Available Time Slots"
-            numberOfLinesToDisplay={4}
-            buttons={slotButtons}
-            selectedIndex={selectedSlotIndex}
-            setSelectedIndex={setSelectedSlotIndex}
-          />
+          {slotButtons.some(button => button.secondLine) ? (
+              // This block will execute ONLY if there is at least one available slot (secondLine is true)
+              <ScrollableOptionGrid
+                gridTitle="Available Time Slots"
+                numberOfLinesToDisplay={4}
+                buttons={slotButtons}
+                selectedIndex={selectedSlotIndex}
+                setSelectedIndex={setSelectedSlotIndex}
+              />
+            ) : (
+              // This block will execute if no slots are available (all secondLine are false)
+              <div className="text-red-600 mt-4">No available time slots for this speed.</div>
+            )}
         </div>
       </div>
 
