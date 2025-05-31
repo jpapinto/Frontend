@@ -132,7 +132,6 @@ export default function ServiceBookingPage() {
 
   const handleFinalConfirmation = () => {
     setIsConfirmationModalOpen(false);
-    const selectedDate = dateButtons[selectedDateIndex!].secondLine; // e.g., "May 14"
     const selectedSlotLabel = slotButtons[selectedSlotIndex!].firstLine;  // e.g., "11:00 AM"
 
     // Convert to correct format for the API

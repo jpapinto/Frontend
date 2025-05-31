@@ -19,7 +19,6 @@ export default function ServiceStationsMapPage() {
   const FAST_LABEL = "Fast";
   const SLOW_CHARGING_POWER = "10 kW";
   const MEDIUM_CHARGING_POWER = "20 kW";
-  const FAST_CHARGING_POWER = "30 kW";
   const LATITUDE_DEFAULT = 40.643605;
   const LONGITUDE_DEFAULT = -8.647361;
   const ZOOM_DEFAULT = 13;

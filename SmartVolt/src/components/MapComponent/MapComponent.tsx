@@ -88,7 +88,6 @@ const defaultBlueMarker = L.icon({
 const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, viewMode }) => {
   // const { axiosInstance } = useAuth();
   const [ markerIcons, setMarkerIcons ] = useState<Record<string, L.Icon>>({});
-  const [ markerAddresses, setMarkerAddresses] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const icons: Record<string, L.Icon> = {};
