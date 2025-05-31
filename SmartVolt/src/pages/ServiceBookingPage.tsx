@@ -211,9 +211,8 @@ export default function ServiceBookingPage() {
 
         {/* Right Column */}
         <div>
-          {slotButtons.length === 0 ? (
-              <div className="text-red-600 mt-4">No available time slots for this speed.</div>
-            ) : (
+          {slotButtons.some(button => button.secondLine) ? (
+              // This block will execute ONLY if there is at least one available slot (secondLine is true)
               <ScrollableOptionGrid
                 gridTitle="Available Time Slots"
                 numberOfLinesToDisplay={4}
@@ -221,6 +220,9 @@ export default function ServiceBookingPage() {
                 selectedIndex={selectedSlotIndex}
                 setSelectedIndex={setSelectedSlotIndex}
               />
+            ) : (
+              // This block will execute if no slots are available (all secondLine are false)
+              <div className="text-red-600 mt-4">No available time slots for this speed.</div>
             )}
         </div>
       </div>
