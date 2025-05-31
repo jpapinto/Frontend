@@ -30,10 +30,13 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   const [token, setToken] = useState<string>(Cookies.get(tokenName) || "");
 
   const host_protocol = "http";
-  const host_name = "localhost";
+  const host_name = import.meta.env.VITE_BACKEND_HOST || "localhost";
   const host_port = "80";
   const endpoints_prefix = "/api/v1";
   const host_url = `${host_protocol}://${host_name}:${host_port}${endpoints_prefix}`;
+
+  console.log("Host URL:", host_url);
+  console.log("VITE_BACKEND_HOST:", import.meta.env.VITE_BACKEND_HOST);
 
   // axios config
   const axiosInstance = axios.create({
