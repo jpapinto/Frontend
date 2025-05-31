@@ -10,8 +10,9 @@ env:
   REGISTRY: ghcr.io
 
 jobs:
-  deploy-stage:
-    runs-on: self-hosted
+
+  build-stage:
+    runs-on: ubuntu-latest
 
     permissions:
       contents: read
@@ -61,6 +62,24 @@ jobs:
           git push origin HEAD:main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}         
+
+  deploy-stage:
+    runs-on: self-hosted
+    needs: build-stage
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Checkout AppConfig repository
+        uses: actions/checkout@v2
+        with:
+          repository: TQS-SmartVolt/AppConfig
+          token: ${{ secrets.SMART_VOLT_SECRET }}
+
       - name: Deploy using Docker Compose
         run: |
           set -a
