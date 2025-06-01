@@ -66,6 +66,7 @@ const GridButton: React.FC<GridButtonProps> = ({ firstLine, secondLine, isSelect
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       className={`${baseClasses} ${isDisabled ? disabledClasses : isSelected ? selectedClasses : unselectedClasses}`}
+      data-test-id="grid-button"
     >
       <span className="text-xl font-medium leading-tight">{firstLine}</span>
       {renderSecondLine()}

@@ -18,7 +18,7 @@ const SimpleButton: React.FC<SimpleButtonProps> = ({
 
 
   return (
-    <div className={`${baseClasses} ${className || defaultClasses}`} onClick={onClick}>
+    <div className={`${baseClasses} ${className || defaultClasses}`} onClick={onClick} data-testid="simple-button">
       <div>{text}</div>
     </div>
   );
