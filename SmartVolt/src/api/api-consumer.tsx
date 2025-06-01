@@ -1,6 +1,5 @@
 import type { AxiosInstance } from "axios";
-import type { ChargingStation, ChargingStationRequest, LoginResponse } from ".";
-
+import type { ChargingStation, ChargingStationRequest, LoginResponse, BookingRequest, BookingResponse, ChargingStationsResponse, ChargingSlotsResponse } from ".";
 
 const logInAPI = async (
   axiosInstance: AxiosInstance,
@@ -36,11 +35,6 @@ const logOutAPI = async (axiosInstance: AxiosInstance) => {
     throw error;
   }
 };
-
-
-
-
-
 
 const postChargingStation = async (
     axiosInstance: AxiosInstance,
@@ -88,4 +82,86 @@ const updateChargingStationStatus = async (
   }
 }
 
-export { getChargingStations, postChargingStation, updateChargingStationStatus, logInAPI, logOutAPI };
+
+const createBooking = async (
+  axiosInstance: AxiosInstance,
+  booking: BookingRequest
+): Promise<BookingResponse> => {
+  const response = await axiosInstance.post<BookingResponse>(
+    "/bookings/start-payment",
+    booking
+  );
+  return response.data;
+}
+
+
+const finalizeBookingPayment = async (
+  axiosInstance: AxiosInstance,
+  bookingId: number
+) => {
+  try {
+    const response = await axiosInstance.post(`/bookings/${bookingId}/finalize-payment`);
+    return response.data;
+  } catch (error) {
+    console.error("Error finalizing booking payment:", error);
+    throw error;
+  }
+}
+
+const cancelBooking = async (
+  axiosInstance: AxiosInstance,
+  bookingId: number
+) => {
+  try {
+    const response = await axiosInstance.delete(`/bookings/${bookingId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error canceling booking:", error);
+    throw error;
+  }
+}
+
+const getChargingSlotsByStationId = async (
+  axiosInstance: AxiosInstance,
+  stationId: number,
+  chargingSpeed: string,
+  date: string
+): Promise<ChargingSlotsResponse> => {
+  try {
+    const response = await axiosInstance.get<ChargingSlotsResponse>(
+      `/stations/${stationId}/slots`,
+      {
+        params: {
+          chargingSpeed,
+          date,
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching charging slots:", error);
+    throw error;
+  }
+};
+
+const getChargingStationsByChargingSpeed = async (
+  axiosInstance: AxiosInstance,
+  chargingSpeeds: string[],
+) => {
+  try {
+    const response = await axiosInstance.get<ChargingStationsResponse>(
+      `/stations/map`,
+      {
+      params: {
+        chargingSpeeds: chargingSpeeds.join(","),
+      },
+      
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching charging stations by charging speed:", error);
+    throw error;
+  }
+}
+
+export { logInAPI, logOutAPI, getChargingStations, postChargingStation, updateChargingStationStatus, createBooking, finalizeBookingPayment, cancelBooking, getChargingSlotsByStationId, getChargingStationsByChargingSpeed };
