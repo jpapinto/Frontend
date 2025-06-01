@@ -221,7 +221,7 @@ export default function ServiceBookingPage() {
               />
             ) : (
               // This block will execute if no slots are available (all secondLine are false)
-              <div className="text-red-600 mt-4">No available time slots for this speed.</div>
+              <div data-testid="no-slots-message" className="text-red-600 mt-4">No available time slots for this speed.</div>
             )}
         </div>
       </div>

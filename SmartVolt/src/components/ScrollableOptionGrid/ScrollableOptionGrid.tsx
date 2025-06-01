@@ -35,7 +35,7 @@ const ScrollableOptionGrid: React.FC<ScrollableOptionGridProps> = ({
 
   return (
     <div className="flex flex-col items-center space-y-2">
-      <h2 className="text-2xl font-bold text-center">{gridTitle}</h2>
+      <h2 className="text-2xl font-bold text-center" data-testid={`gridTitle-${gridTitle}`}>{gridTitle}</h2>
       <div
         className="grid grid-cols-3 gap-4 overflow-y-scroll pr-4 pb-4 mt-2"
         style={{ maxHeight: totalHeight ? `${totalHeight}px` : "auto" }}
