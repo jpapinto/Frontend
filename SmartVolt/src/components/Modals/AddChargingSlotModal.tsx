@@ -41,6 +41,7 @@ const AddChargingSlotModal: React.FC<AddChargingSlotModalProps> = ({
             Cancel
           </button>
           <button
+            data-testid="confirm-add-slot-button"
             onClick={handleConfirmAddChargingSlot}
             disabled={!isFormValid}
             className={`px-4 py-2 text-lg rounded-md ${
@@ -59,6 +60,7 @@ const AddChargingSlotModal: React.FC<AddChargingSlotModalProps> = ({
             Price per kWh
           </span>
           <input
+            data-testid="add-slot-price-input"
             value={price}
             type="number"
             onChange={(e) => setPrice(parseFloat(e.target.value))}
@@ -70,6 +72,7 @@ const AddChargingSlotModal: React.FC<AddChargingSlotModalProps> = ({
             Charging Speed
           </span>
           <select
+            data-testid="add-slot-speed-select"
             value={speed}
             onChange={(e) => setSpeed(e.target.value)}
             className="w-full rounded-md border border-gray-300 bg-white px-4 py-3 text-md text-gray-500 transition duration-150 focus:border-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-200"
