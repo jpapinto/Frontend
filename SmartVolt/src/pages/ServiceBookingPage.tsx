@@ -96,18 +96,21 @@ export default function ServiceBookingPage() {
           return `${hour}:${minute}`;
         });
 
+        console.log("Full day slots:", fullDaySlots);
         const availableTimesMap = new Map<string, number>(); // time -> slotId
         response.availableSlotMapping.forEach((slot) => {
-          const time = new Date(slot.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            const time = new Date(slot.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
           availableTimesMap.set(time, slot.slotId);
         });
-
+        
+        console.log("Available times map:", availableTimesMap);
         const buttons = fullDaySlots.map((time) => ({
           firstLine: time,
           secondLine: availableTimesMap.has(time), // true/false availability
           slotId: availableTimesMap.get(time),     // optional slotId
         }));
-
+        
+        console.log("Available slots!! :", buttons);
         setSlotButtons(buttons);
       } catch (err) {
         console.error("Failed to load available slots:", err);
