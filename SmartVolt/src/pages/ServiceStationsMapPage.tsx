@@ -46,6 +46,7 @@ export default function ServiceStationsMapPage() {
     chargingSpeeds: string[],
     selectedCategoriesTitles: string[]
   ) => { 
+    console.log("Navigating to booking with state:", { stationID, stationName, address, chargingSpeedsSelected: chargingSpeeds, selectedCategoriesTitles });
     navigate("/booking", 
       { 
         state: { 

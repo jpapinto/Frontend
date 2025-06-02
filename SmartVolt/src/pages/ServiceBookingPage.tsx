@@ -1,6 +1,13 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { MainLayout, EVStationDetails, ScrollableOptionGrid, SimpleButton, ConfirmationModal, WarningModal  } from "../components";
+import {
+  MainLayout,
+  EVStationDetails,
+  ScrollableOptionGrid,
+  SimpleButton,
+  ConfirmationModal,
+  WarningModal,
+} from "../components";
 import { useAuth } from "../contexts/AuthContext";
 import { createBooking, getChargingSlotsByStationId } from "../api";
 import type { BookingRequest, AvailableSlot } from "../api";
@@ -8,9 +15,9 @@ import type { BookingRequest, AvailableSlot } from "../api";
 const NUMBER_NEXT_DATES = 14;
 
 const speedPriority: Record<string, number> = {
-  "Slow": 1,
-  "Medium": 2,
-  "Fast": 3,
+  Slow: 1,
+  Medium: 2,
+  Fast: 3,
 };
 
 const generateDateButtons = () => {
@@ -21,7 +28,10 @@ const generateDateButtons = () => {
     const date = new Date(today);
     date.setDate(today.getDate() + i);
     const firstLine = date.toLocaleDateString("en-US", { weekday: "long" });
-    const secondLine = date.toLocaleDateString("en-US", { month: "long", day: "2-digit" });
+    const secondLine = date.toLocaleDateString("en-US", {
+      month: "long",
+      day: "2-digit",
+    });
     result.push({ firstLine, secondLine });
   }
 
@@ -41,11 +51,18 @@ export default function ServiceBookingPage() {
 
   // Get the data from the previous page
   const location = useLocation();
-  const selectedCategoriesTitles = location.state?.selectedCategoriesTitles ?? [];
+  const selectedCategoriesTitles =
+    location.state?.selectedCategoriesTitles ?? [];
   const chargingSpeedsSelected = location.state?.chargingSpeedsSelected ?? [];
-  const speedsIntersection: string[] = chargingSpeedsSelected.filter((speed: string) => selectedCategoriesTitles.includes(speed));
-  const fastestSpeed = [...speedsIntersection].sort((a, b) => speedPriority[b] - speedPriority[a])[0] ?? "Slow";
-  const [selectedChargingSpeed, setSelectedChargingSpeed] = useState(fastestSpeed);
+  const speedsIntersection: string[] = chargingSpeedsSelected.filter(
+    (speed: string) => selectedCategoriesTitles.includes(speed)
+  );
+  const fastestSpeed =
+    [...speedsIntersection].sort(
+      (a, b) => speedPriority[b] - speedPriority[a]
+    )[0] ?? "Slow";
+  const [selectedChargingSpeed, setSelectedChargingSpeed] =
+    useState(fastestSpeed);
 
   const stationID = location.state?.stationID;
 
@@ -54,11 +71,13 @@ export default function ServiceBookingPage() {
   const address = location.state?.address;
 
   const [selectedDateIndex, setSelectedDateIndex] = useState<number>(0);
-  const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
-  
+  const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(
+    null
+  );
+
   const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
-  
+
   const systemChargingSpeeds = [
     { label: SLOW_LABEL, power: SLOW_CHARGING_POWER },
     { label: MEDIUM_LABEL, power: MEDIUM_CHARGING_POWER },
@@ -66,7 +85,9 @@ export default function ServiceBookingPage() {
   ];
 
   // Fetch available slots from the API
-  const [slotButtons, setSlotButtons] = useState<{ firstLine: string; secondLine: boolean; slotId?: number }[]>([]);
+  const [slotButtons, setSlotButtons] = useState<
+    { firstLine: string; secondLine: boolean; slotId?: number }[]
+  >([]);
   const [, setAvailableSlotData] = useState<AvailableSlot[]>([]);
 
   useEffect(() => {
@@ -91,23 +112,32 @@ export default function ServiceBookingPage() {
 
         // Build 48 slots from 00:00 to 23:30
         const fullDaySlots = Array.from({ length: 48 }, (_, i) => {
-          const hour = Math.floor(i / 2).toString().padStart(2, "0");
+          const hour = Math.floor(i / 2)
+            .toString()
+            .padStart(2, "0");
           const minute = i % 2 === 0 ? "00" : "30";
           return `${hour}:${minute}`;
         });
 
+        console.log("Full day slots:", fullDaySlots);
         const availableTimesMap = new Map<string, number>(); // time -> slotId
         response.availableSlotMapping.forEach((slot) => {
-          const time = new Date(slot.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const time = new Date(slot.startTime).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          });
           availableTimesMap.set(time, slot.slotId);
         });
 
+        console.log("Available times map:", availableTimesMap);
         const buttons = fullDaySlots.map((time) => ({
           firstLine: time,
           secondLine: availableTimesMap.has(time), // true/false availability
-          slotId: availableTimesMap.get(time),     // optional slotId
+          slotId: availableTimesMap.get(time), // optional slotId
         }));
 
+        console.log("Available slots!! :", buttons);
         setSlotButtons(buttons);
       } catch (err) {
         console.error("Failed to load available slots:", err);
@@ -118,7 +148,6 @@ export default function ServiceBookingPage() {
 
     fetchSlots();
   }, [selectedDateIndex, selectedChargingSpeed]);
-
 
   const dateButtons = generateDateButtons();
 
@@ -132,15 +161,19 @@ export default function ServiceBookingPage() {
 
   const handleFinalConfirmation = () => {
     setIsConfirmationModalOpen(false);
-    const selectedSlotLabel = slotButtons[selectedSlotIndex!].firstLine;  // e.g., "11:00 AM"
+    const selectedSlotLabel = slotButtons[selectedSlotIndex!].firstLine; // e.g., "11:00 AM"
 
     // Convert to correct format for the API
     const baseDate = new Date();
     baseDate.setDate(baseDate.getDate() + selectedDateIndex);
     const [hours, minutes] = selectedSlotLabel.split(":").map(Number);
     baseDate.setHours(hours, minutes, 0, 0); // zero out seconds and ms
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const startTime = `${baseDate.getFullYear()}-${pad(baseDate.getMonth() + 1)}-${pad(baseDate.getDate())}T${pad(baseDate.getHours())}:${pad(baseDate.getMinutes())}:00`;
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const startTime = `${baseDate.getFullYear()}-${pad(
+      baseDate.getMonth() + 1
+    )}-${pad(baseDate.getDate())}T${pad(baseDate.getHours())}:${pad(
+      baseDate.getMinutes()
+    )}:00`;
 
     console.log("Start Time:", startTime);
 
@@ -179,38 +212,37 @@ export default function ServiceBookingPage() {
   const handleCloseWarningModal = () => setIsWarningModalOpen(false);
   const handleCloseConfirmationModal = () => setIsConfirmationModalOpen(false);
 
-
   return (
     <>
-
-    <MainLayout>
-      <div className="flex gap-20 mt-12 ml-32">
-        {/* Left Column */}
-        <div>
-          <EVStationDetails
-            stationName={stationName}
-            chargingSpeeds={systemChargingSpeeds}
-            selectedChargingSpeed={selectedChargingSpeed}
-            setSelectedChargingSpeed={setSelectedChargingSpeed}
-            address={address}
-          />
-          <div className="mt-12">
-            <ScrollableOptionGrid
-              gridTitle="Select a Date"
-              numberOfLinesToDisplay={3}
-              buttons={dateButtons}
-              selectedIndex={selectedDateIndex}
-              setSelectedIndex={(index) => {
-                if (index !== null) {
-                  setSelectedDateIndex(index);
-                }}}
+      <MainLayout>
+        <div className="flex gap-20 mt-12 ml-32">
+          {/* Left Column */}
+          <div>
+            <EVStationDetails
+              stationName={stationName}
+              chargingSpeeds={systemChargingSpeeds}
+              selectedChargingSpeed={selectedChargingSpeed}
+              setSelectedChargingSpeed={setSelectedChargingSpeed}
+              address={address}
             />
+            <div className="mt-12">
+              <ScrollableOptionGrid
+                gridTitle="Select a Date"
+                numberOfLinesToDisplay={3}
+                buttons={dateButtons}
+                selectedIndex={selectedDateIndex}
+                setSelectedIndex={(index) => {
+                  if (index !== null) {
+                    setSelectedDateIndex(index);
+                  }
+                }}
+              />
+            </div>
           </div>
-        </div>
 
-        {/* Right Column */}
-        <div>
-          {slotButtons.some(button => button.secondLine) ? (
+          {/* Right Column */}
+          <div>
+            {slotButtons.some((button) => button.secondLine) ? (
               // This block will execute ONLY if there is at least one available slot (secondLine is true)
               <ScrollableOptionGrid
                 gridTitle="Available Time Slots"
@@ -221,35 +253,38 @@ export default function ServiceBookingPage() {
               />
             ) : (
               // This block will execute if no slots are available (all secondLine are false)
-              <div className="text-red-600 mt-4">No available time slots for this speed.</div>
+              <div data-testid="no-slots-message" className="text-red-600 mt-4">
+                No available time slots for this speed.
+              </div>
             )}
+          </div>
         </div>
-      </div>
 
-      <div className="flex justify-center mt-12">
-        <SimpleButton text="Confirm Booking" onClick={handleConfirmBooking} />
-      </div>
-    </MainLayout>
+        <div className="flex justify-center mt-12">
+          <SimpleButton text="Confirm Booking" onClick={handleConfirmBooking} />
+        </div>
+      </MainLayout>
 
-    {/* Render warning modal */}
-    {isWarningModalOpen && (
-      <WarningModal
-        isOpen={isWarningModalOpen}
-        message="Please select a date and time slot before confirming your booking."
-        onClose={handleCloseWarningModal}
-      />
-    )}
+      {/* Render warning modal */}
+      {isWarningModalOpen && (
+        <WarningModal
+          isOpen={isWarningModalOpen}
+          message="Please select both a date and a time slot."
+          onClose={handleCloseWarningModal}
+        />
+      )}
 
-    {/* Render confirmation modal */}
-    {isConfirmationModalOpen && selectedDateIndex !== null && selectedSlotIndex !== null && (
-    <ConfirmationModal
-        isOpen={isConfirmationModalOpen}
-        message={`Confirm booking for ${dateButtons[selectedDateIndex].firstLine} ${dateButtons[selectedDateIndex].secondLine} at ${slotButtons[selectedSlotIndex].firstLine}?`}
-        onConfirm={handleFinalConfirmation}
-        onCancel={handleCloseConfirmationModal}
-    />
-    )}
-
+      {/* Render confirmation modal */}
+      {isConfirmationModalOpen &&
+        selectedDateIndex !== null &&
+        selectedSlotIndex !== null && (
+          <ConfirmationModal
+            isOpen={isConfirmationModalOpen}
+            message={`Confirm booking for ${dateButtons[selectedDateIndex].firstLine} ${dateButtons[selectedDateIndex].secondLine} at ${slotButtons[selectedSlotIndex].firstLine}?`}
+            onConfirm={handleFinalConfirmation}
+            onCancel={handleCloseConfirmationModal}
+          />
+        )}
     </>
   );
 }
