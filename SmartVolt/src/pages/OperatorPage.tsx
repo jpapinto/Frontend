@@ -15,8 +15,9 @@ import {
   postChargingStation,
   getChargingStations,
   updateChargingStationStatus,
+  addChargingStationSlot,
 } from "../api";
-import type { ChargingStation, ChargingStationRequest } from "../api";
+import type { ChargingStation, ChargingStationRequest, ChargingStationSlotRequest } from "../api";
 
 type Station = {
   id: number;
@@ -65,7 +66,10 @@ export default function OperatorPage() {
       actions: [
         <button
           data-testid="station-card-add-slot"
-          onClick={() => setAddChargingSlotModalOpen(true)}
+          onClick={() => {
+            selectedStationIdRef.current = station.stationId;
+            setAddChargingSlotModalOpen(true)
+          }}
           className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg flex items-center justify-center"
         >
           <FaCirclePlus className="mr-2" />
@@ -242,9 +246,22 @@ export default function OperatorPage() {
     price: number;
     speed: string;
   }) => {
-    // Logic to add a new charging slot using the received data
-    console.log("New charging slot added:", slotData);
+    try {
+      const newSlot: ChargingStationSlotRequest = {
+        pricePerKWh: slotData.price,
+        chargingSpeed: slotData.speed.charAt(0).toUpperCase() + slotData.speed.slice(1),
+      };
+      addChargingStationSlot(
+        axiosInstance,
+        selectedStationIdRef.current!,
+        newSlot
+      );
+      console.log("New charging slot added:", newSlot);
+    } catch (error) {
+      console.error("Error adding new charging slot:", error);
+    }
     setAddChargingSlotModalOpen(false);
+    setRefreshStationsTrigger((prev) => prev + 1); // Trigger refresh
   };
 
   return (
