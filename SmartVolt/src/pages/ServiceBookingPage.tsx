@@ -235,7 +235,7 @@ export default function ServiceBookingPage() {
     {isWarningModalOpen && (
       <WarningModal
         isOpen={isWarningModalOpen}
-        message="Please select a date and time slot before confirming your booking."
+        message="Please select both a date and a time slot."
         onClose={handleCloseWarningModal}
       />
     )}
