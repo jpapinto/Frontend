@@ -9,6 +9,7 @@ import type {
   ChargingSlotsResponse,
   ChargingStationSlotRequest,
   ChargingSlot,
+  Booking,
 } from ".";
 
 const logInAPI = async (
@@ -187,6 +188,20 @@ const addChargingStationSlot = async (
   }
 }
 
+const getBookingsToUnlock = async (
+  axiosInstance: AxiosInstance
+) => {
+  try {
+    const response = await axiosInstance.get<Booking[]>(
+      `/bookings/current-bookings`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching bookings to unlock:", error);
+    throw error;
+  }
+};
+
 export {
   logInAPI,
   logOutAPI,
@@ -199,4 +214,5 @@ export {
   getChargingSlotsByStationId,
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
+  getBookingsToUnlock,
 };
