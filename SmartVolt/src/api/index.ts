@@ -1,4 +1,14 @@
-export { getChargingStations, postChargingStation, updateChargingStationStatus, createBooking, finalizeBookingPayment, cancelBooking, getChargingSlotsByStationId, getChargingStationsByChargingSpeed } from "./api-consumer";
+export {
+  getChargingStations,
+  postChargingStation,
+  updateChargingStationStatus,
+  createBooking,
+  finalizeBookingPayment,
+  cancelBooking,
+  getChargingSlotsByStationId,
+  getChargingStationsByChargingSpeed,
+  addChargingStationSlot,
+} from "./api-consumer";
 
 export type {
   Operator,
@@ -11,6 +21,8 @@ export type {
   ChargingSlotsResponse,
   LoginCredentials,
   LoginResponse,
+  ChargingStationSlotRequest,
+  ChargingSlot,
 } from "./dto/dto";
 
 export { logInAPI, logOutAPI } from "./api-consumer";

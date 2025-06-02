@@ -30,15 +30,15 @@ interface ChargingStation {
 }
 
 interface ChargingStationRequest {
-    name: string;
-    address: string;
-    latitude: number;
-    longitude: number;
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
 }
 
 interface BookingRequest {
-    slotId: number;
-    startTime: string;
+  slotId: number;
+  startTime: string;
 }
 
 interface BookingResponse {
@@ -77,4 +77,30 @@ interface ChargingSlotsResponse {
   pricePerKWh: number;
 }
 
-export type { Operator, ChargingStation, ChargingStationRequest, LoginCredentials, LoginResponse, BookingRequest, BookingResponse, ChargingStationsResponse, AvailableSlot, ChargingSlotsResponse };
+interface ChargingStationSlotRequest {
+  pricePerKWh: number;
+  chargingSpeed: string;
+}
+
+interface ChargingSlot {
+  slotId: number;
+  power: number;
+  pricePerKWh: number;
+  chargingSpeed: string;
+  station: ChargingStation;
+}
+
+export type {
+  Operator,
+  ChargingStation,
+  ChargingStationRequest,
+  LoginCredentials,
+  LoginResponse,
+  BookingRequest,
+  BookingResponse,
+  ChargingStationsResponse,
+  AvailableSlot,
+  ChargingSlotsResponse,
+  ChargingStationSlotRequest,
+  ChargingSlot,
+};
