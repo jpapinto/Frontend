@@ -95,10 +95,10 @@ export default function ServiceBookingPage() {
       if (!stationID || !selectedChargingSpeed) return;
 
       const today = new Date();
-      const selectedDateISO = new Date(today);
+      const selectedDate = new Date(today);
 
-      selectedDateISO.setDate(today.getDate() + selectedDateIndex);
-      const formattedDate = selectedDateISO.toISOString().split("T")[0];
+      selectedDate.setDate(today.getDate() + selectedDateIndex);
+      const formattedDate = selectedDate.toISOString().split("T")[0];
 
       try {
         const response = await getChargingSlotsByStationId(
@@ -131,11 +131,38 @@ export default function ServiceBookingPage() {
         });
 
         console.log("Available times map:", availableTimesMap);
-        const buttons = fullDaySlots.map((time) => ({
-          firstLine: time,
-          secondLine: availableTimesMap.has(time), // true/false availability
-          slotId: availableTimesMap.get(time), // optional slotId
-        }));
+
+        // Get the current local time for comparison
+        const now = new Date(); // Moved up for use in the map function
+
+        const buttons = fullDaySlots.map((time) => {
+          const [hourStr, minuteStr] = time.split(":");
+          const slotHour = parseInt(hourStr, 10);
+          const slotMinute = parseInt(minuteStr, 10);
+
+          // Create a Date object for the current slot's exact time on the selected date
+          const slotDateTime = new Date(
+            selectedDate.getFullYear(),
+            selectedDate.getMonth(),
+            selectedDate.getDate(),
+            slotHour,
+            slotMinute,
+            0,
+            0
+          );
+
+          // Determine if the slot is in the past
+          const isPastSlot = slotDateTime.getTime() < now.getTime();
+
+          // A slot is available if it's NOT in the past AND it's marked as available by the API
+          const isTrulyAvailable = !isPastSlot && availableTimesMap.has(time);
+
+          return {
+            firstLine: time,
+            secondLine: isTrulyAvailable, // true/false availability
+            slotId: availableTimesMap.get(time), // optional slotId
+          };
+        });
 
         console.log("Available slots!! :", buttons);
         setSlotButtons(buttons);

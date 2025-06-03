@@ -21,7 +21,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
         <button
           className="px-4 py-2 bg-green-primary text-white rounded hover:bg-green-primary-hover"
           onClick={onConfirm}
-          data-testid="confirm-payment-button"
+          data-testid="confirm-booking-button"
         >
           Confirm
         </button>

@@ -32,36 +32,36 @@ const PaymentDetails: React.FC<PaymentDetailsProps> = ({
 
       <div className="flex justify-between mt-6">
         <span className="text-xl text-gray-700 font-bold">Date</span>
-        <span className="text-lg text-gray-700 font-semibold">{date}</span>
+        <span className="text-lg text-gray-700 font-semibold" data-testid="payment-date">{date}</span>
       </div>
 
       <div className="flex justify-between mt-6">
         <span className="text-xl text-gray-700 font-bold">Charging Power</span>
-        <span className="text-lg text-gray-700 font-semibold">{power} kW</span>
+        <span className="text-lg text-gray-700 font-semibold" data-testid="payment-charging-power">{power} kW</span>
       </div>
 
       <div className="flex justify-between mt-6">
         <span className="text-xl text-gray-700 font-bold">Duration</span>
-        <span className="text-lg text-gray-700 font-semibold">{duration} minutes</span>
+        <span className="text-lg text-gray-700 font-semibold" data-testid="payment-duration">{duration} minutes</span>
       </div>
 
       <hr className="border-gray-300 mt-2 rounded-full" />
 
       <div className="flex justify-between mt-6">
         <span className="text-xl text-gray-700 font-bold">Energy Delivered</span>
-        <span className="text-lg text-gray-700 font-semibold">{energyDelivered.toFixed(2)} kWh</span>
+        <span className="text-lg text-gray-700 font-semibold" data-testid="payment-energy-delivered">{energyDelivered.toFixed(2)} kWh</span>
       </div>
 
       <div className="flex justify-between mt-6">
         <span className="text-xl text-gray-700 font-bold">Price per kWh</span>
-        <span className="text-lg text-gray-700 font-semibold">{pricePerkWh.toFixed(2)}€</span>
+        <span className="text-lg text-gray-700 font-semibold" data-testid="payment-price-per-kwh">{pricePerkWh.toFixed(2)}€</span>
       </div>
 
       <hr className="border-gray-300 mt-2 mb-2 rounded-full" />
 
       <div className="flex justify-between mt-6">
         <span className="text-xl text-gray-700 font-bold">Total Cost</span>
-        <span className="text-lg text-gray-700 font-semibold">{totalCost.toFixed(2)}€</span>
+        <span className="text-lg text-gray-700 font-semibold" data-testid="payment-total-cost">{totalCost.toFixed(2)}€</span>
       </div>
     </div>
   );
