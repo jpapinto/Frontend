@@ -21,8 +21,9 @@ export type {
   ChargingSlotsResponse,
   LoginCredentials,
   LoginResponse,
+  SignUpRequestProps,
   ChargingStationSlotRequest,
   ChargingSlot,
 } from "./dto/dto";
 
-export { logInAPI, logOutAPI } from "./api-consumer";
+export { logInAPI } from "./api-consumer";
