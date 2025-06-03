@@ -27,10 +27,6 @@ export default function ServiceUnlockChargerPage() {
         const fetchBookings = async () => {
             try {
                 const bookings = await getBookingsToUnlock(axiosInstance);
-
-                console.log("Bookings to unlock:", bookings);
-
-                // Map API bookings to Station[]
                 const mappedStations = bookings.map((booking: Booking) => ({
                     id: booking.slot.station.stationId,
                     title: booking.slot.station.name,
@@ -56,7 +52,6 @@ export default function ServiceUnlockChargerPage() {
                         </button>,
                     ],
                 }));
-
                 setStations(mappedStations);
                 setFilteredStations(mappedStations);
             } catch (err) {
