@@ -18,7 +18,6 @@ import {
   addChargingStationSlot,
 } from "../api";
 import type { ChargingStation, ChargingStationRequest, ChargingStationSlotRequest } from "../api";
-import { useNavigate } from "react-router-dom";
 
 type Station = {
   id: number;
@@ -29,8 +28,7 @@ type Station = {
 };
 
 export default function OperatorPage() {
-  const { axiosInstance, hasToken } = useAuth();
-  const navigate = useNavigate();
+  const { axiosInstance } = useAuth();
   const [stations, setStations] = useState<Station[]>([]);
   const [filteredStations, setFilteredStations] = useState<Station[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
