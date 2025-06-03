@@ -98,6 +98,14 @@ interface OperatorSessionsResponse {
   };
 }
 
+interface OperatorEnergyResponse {
+  totalEnergy: number;
+  averageEnergyPerMonth: number;
+  monthEnergy: {
+    [key: string]: number;
+  };
+}
+
 export type {
   Operator,
   ChargingStation,
@@ -112,4 +120,5 @@ export type {
   ChargingStationSlotRequest,
   ChargingSlot,
   OperatorSessionsResponse,
+  OperatorEnergyResponse,
 };

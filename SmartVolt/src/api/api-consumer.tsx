@@ -10,6 +10,7 @@ import type {
   ChargingStationSlotRequest,
   ChargingSlot,
   OperatorSessionsResponse,
+  OperatorEnergyResponse,
 } from ".";
 
 const logInAPI = async (
@@ -202,6 +203,20 @@ const getSessions = async (
   }
 }
 
+const getEnergy = async (
+  axiosInstance: AxiosInstance
+): Promise<OperatorEnergyResponse> => {
+  try {
+    const response = await axiosInstance.get<OperatorEnergyResponse>(
+      `/bookings/consumption`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching operator energy data:", error);
+    throw error;
+  }
+}
+
 export {
   logInAPI,
   logOutAPI,
@@ -215,4 +230,5 @@ export {
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
   getSessions,
+  getEnergy,
 };
