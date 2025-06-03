@@ -25,7 +25,7 @@ const NavButton: React.FC<NavItemProps> = ({
   return (
     <button
       type="button"
-      className={`${baseStyles} ${color}`}
+      className={`${baseStyles} ${color} cursor-pointer`}
       onClick={onClick}
     >
       {icon}

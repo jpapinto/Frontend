@@ -1,4 +1,4 @@
-name: Deployment
+name: Staging
 
 on:
   pull_request:
@@ -60,4 +60,4 @@ jobs:
           done
           git push origin HEAD:main
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}         
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
