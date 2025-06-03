@@ -3,6 +3,12 @@ interface LoginCredentials {
   password: string;
 }
 
+interface SignUpRequestProps {
+  name: string;
+  email: string;
+  password: string;
+}
+
 interface LoginResponse {
   token: string;
   userId: number;
@@ -96,6 +102,7 @@ export type {
   ChargingStationRequest,
   LoginCredentials,
   LoginResponse,
+  SignUpRequestProps,
   BookingRequest,
   BookingResponse,
   ChargingStationsResponse,
