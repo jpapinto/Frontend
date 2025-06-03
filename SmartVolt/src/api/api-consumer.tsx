@@ -9,6 +9,7 @@ import type {
   ChargingSlotsResponse,
   ChargingStationSlotRequest,
   ChargingSlot,
+  ChargingHistoryResponse,
 } from ".";
 
 const logInAPI = async (
@@ -187,6 +188,20 @@ const addChargingStationSlot = async (
   }
 }
 
+const getUserBookings = async (
+  axiosInstance: AxiosInstance
+) => {
+  try {
+    const response = await axiosInstance.get<ChargingHistoryResponse[]>(
+      `/users/bookings`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user bookings:", error);
+    throw error;
+  }
+};
+
 export {
   logInAPI,
   logOutAPI,
@@ -199,4 +214,5 @@ export {
   getChargingSlotsByStationId,
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
+  getUserBookings
 };

@@ -8,6 +8,7 @@ export {
   getChargingSlotsByStationId,
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
+  getUserBookings
 } from "./api-consumer";
 
 export type {
@@ -23,6 +24,7 @@ export type {
   LoginResponse,
   ChargingStationSlotRequest,
   ChargingSlot,
+  ChargingHistoryResponse
 } from "./dto/dto";
 
 export { logInAPI, logOutAPI } from "./api-consumer";
