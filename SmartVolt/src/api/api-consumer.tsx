@@ -202,6 +202,19 @@ const getBookingsToUnlock = async (
   }
 };
 
+const unlockBooking = async (
+  axiosInstance: AxiosInstance,
+  bookingId: number
+) => {
+  try {
+    const response = await axiosInstance.patch(`/bookings/${bookingId}/unlock`);
+    return response.data;
+  } catch (error) {
+    console.error("Error unlocking booking:", error);
+    throw error;
+  }
+};
+
 export {
   logInAPI,
   logOutAPI,
@@ -215,4 +228,5 @@ export {
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
   getBookingsToUnlock,
+  unlockBooking,
 };

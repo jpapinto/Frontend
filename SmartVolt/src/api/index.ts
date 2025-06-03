@@ -9,6 +9,7 @@ export {
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
   getBookingsToUnlock,
+  unlockBooking,
 } from "./api-consumer";
 
 export type {

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { MainLayout, SearchBar, EVCard, ActionModal } from "../components";
 import unlockImage from "../assets/images/unlock.png";
 import { useAuth } from "../contexts/AuthContext";
-import { getBookingsToUnlock } from "../api";
+import { getBookingsToUnlock, unlockBooking } from "../api";
 import type { Booking } from "../api";
 
 type Station = {
@@ -21,37 +21,84 @@ export default function ServiceUnlockChargerPage() {
     const [searchTerm, setSearchTerm] = useState("");
     const { axiosInstance } = useAuth();
     const [isActionModalOpen, setActionModalOpen] = useState(false);
+    const [selectedBookingId, setSelectedBookingId] = useState<number | null>(null);
 
     // Simulate API call
     useEffect(() => {
         const fetchBookings = async () => {
             try {
                 const bookings = await getBookingsToUnlock(axiosInstance);
-                const mappedStations = bookings.map((booking: Booking) => ({
-                    id: booking.slot.station.stationId,
-                    title: booking.slot.station.name,
-                    address: booking.slot.station.address,
-                    labels: [
-                        {
-                            text: new Date(
-                                booking.startTime
-                            ).toLocaleTimeString([], {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                            }),
-                            color: "bg-green-200 text-green-800",
-                        },
-                    ],
-                    actions: [
-                        <button
-                            key="unlock"
-                            onClick={() => setActionModalOpen(true)}
-                            className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg"
-                        >
-                            Unlock
-                        </button>,
-                    ],
-                }));
+                const now = new Date();
+
+                const mappedStations = bookings.map((booking: Booking) => {
+                    const startTime = new Date(booking.startTime);
+                    const endTime = new Date(startTime.getTime() + 30 * 60000);
+
+                    // Rule 1: startTime is after now
+                    if (startTime > now) {
+                        return {
+                            id: booking.slot.station.stationId,
+                            title: booking.slot.station.name,
+                            address: booking.slot.station.address,
+                            labels: [
+                                {
+                                    text: startTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                                    color: "bg-red-200 text-red-800",
+                                },
+                            ],
+                            actions: [],
+                        };
+                    }
+
+                    // Rule 2: startTime is before now, and startTime+30min is after now, and status is "Used"
+                    if (startTime <= now && endTime > now && booking.status === "Used") {
+                        return {
+                            id: booking.slot.station.stationId,
+                            title: booking.slot.station.name,
+                            address: booking.slot.station.address,
+                            labels: [
+                                {
+                                    text: startTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                                    color: "bg-yellow-200 text-yellow-800",
+                                },
+                            ],
+                            actions: [
+                                <button
+                                    key="charging"
+                                    className="bg-gray-300 text-gray-700 px-4 py-1.5 rounded-md text-lg cursor-pointer"
+                                >
+                                    Charging: Check Details
+                                </button>,
+                            ],
+                        };
+                    }
+
+                    // Default: green label, unlock button
+                    return {
+                        id: booking.slot.station.stationId,
+                        title: booking.slot.station.name,
+                        address: booking.slot.station.address,
+                        labels: [
+                            {
+                                text: startTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                                color: "bg-green-200 text-green-800",
+                            },
+                        ],
+                        actions: [
+                            <button
+                                key="unlock"
+                                onClick={() => {
+                                    setSelectedBookingId(booking.bookingId);
+                                    setActionModalOpen(true);
+                                }}
+                                className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg"
+                            >
+                                Unlock
+                            </button>,
+                        ],
+                    };
+                });
+
                 setStations(mappedStations);
                 setFilteredStations(mappedStations);
             } catch (err) {
@@ -68,14 +115,19 @@ export default function ServiceUnlockChargerPage() {
             station.title.toLowerCase().includes(searchTerm.toLowerCase())
         );
         setFilteredStations(results);
-    }, [searchTerm, stations]);
+    }, [searchTerm, stations]);;
 
-    // Handle confirmation action
-    const handleConfirm = () => {
-        // Logic to unlock the charger
-        console.log("Charger unlocked");
-        setActionModalOpen(false);
-        navigate("/service/session");
+    const handleConfirm = async () => {
+        if (selectedBookingId !== null) {
+            try {
+                await unlockBooking(axiosInstance, selectedBookingId);
+                console.log("Charger unlocked");
+                setActionModalOpen(false);
+                navigate("/service/session", { state: { bookingId: selectedBookingId } });
+            } catch (error) {
+                console.error("Failed to unlock charger:", error);
+            }
+        }
     };
 
     return (
