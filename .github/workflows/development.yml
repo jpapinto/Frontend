@@ -28,7 +28,7 @@ jobs:
           push: false
           tags: frontend:smoke-test
 
-  build-stage:
+  staging-build:
     runs-on: ubuntu-latest
     needs: commit-stage
 
