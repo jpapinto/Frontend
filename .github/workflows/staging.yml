@@ -45,7 +45,7 @@ jobs:
           repository: TQS-SmartVolt/AppConfig
           token: ${{ secrets.SMART_VOLT_SECRET }}
 
-      - name: Update .env.production with frontend tag
+      - name: Update .env.production & .env.staging with frontend tag
         run: |
           for env_file in .env.production .env.staging; do
             sed -i "s/^FRONTEND_TAG=.*/FRONTEND_TAG=${{ github.sha }}/" $env_file

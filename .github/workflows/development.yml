@@ -27,3 +27,56 @@ jobs:
           context: .
           push: false
           tags: frontend:smoke-test
+
+  build-stage:
+    runs-on: ubuntu-latest
+    needs: commit-stage
+
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push Frontend Docker image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/tqs-smartvolt/deploy-frontend:latest
+            ${{ env.REGISTRY }}/tqs-smartvolt/deploy-frontend:${{ github.sha }}
+
+      - name: Checkout AppConfig repository
+        uses: actions/checkout@v2
+        with:
+          repository: TQS-SmartVolt/AppConfig
+          token: ${{ secrets.SMART_VOLT_SECRET }}
+
+      - name: Update .env.staging with frontend tag
+        run: |
+          sed -i "s/^FRONTEND_TAG=.*/FRONTEND_TAG=${{ github.sha }}/" .env.staging
+          if ! git diff --quiet .env.staging; then
+            git config --global user.name "github-actions[bot]"
+            git config --global user.email "github-actions[bot]@users.noreply.github.com"
+            git add .env.staging
+            git commit -m "Update FRONTEND_TAG in .env.staging to ${{ github.sha }}"
+          else
+            echo "No changes to commit in .env.staging"
+          fi
+          git push origin HEAD:main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}         
+
+
