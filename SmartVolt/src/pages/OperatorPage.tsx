@@ -16,8 +16,9 @@ import {
   getChargingStations,
   updateChargingStationStatus,
   addChargingStationSlot,
+  getSessions,
 } from "../api";
-import type { ChargingStation, ChargingStationRequest, ChargingStationSlotRequest } from "../api";
+import type { ChargingStation, ChargingStationRequest, ChargingStationSlotRequest, OperatorSessionsResponse } from "../api";
 
 type Station = {
   id: number;
@@ -32,6 +33,8 @@ export default function OperatorPage() {
   const [stations, setStations] = useState<Station[]>([]);
   const [filteredStations, setFilteredStations] = useState<Station[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [sessionsStats, setSessionsStats] = useState<OperatorSessionsResponse | null>(null);
+  const [sessionsPerMonth, setSessionsPerMonth] = useState<any[]>([]);
   const [usageData, setUsageData] = useState<any[]>([]);
   const [energyData, setEnergyData] = useState<any[]>([]);
   const [totalSessions, setTotalSessions] = useState(0);
@@ -104,7 +107,6 @@ export default function OperatorPage() {
     }));
   };
 
-  // Simulate API call to fetch stations
   useEffect(() => {
     const fetchStations = async () => {
       try {
@@ -122,6 +124,27 @@ export default function OperatorPage() {
 
     fetchStations();
   }, [refreshStationsTrigger]);
+
+  // Fetch sessions statistics
+  useEffect(() => {
+    const fetchSessionsStats = async () => {
+      try {
+        const response: OperatorSessionsResponse = await getSessions(axiosInstance);
+        console.log("Fetched sessions statistics:", response);
+        setSessionsStats(response);
+        const sessionsData = Object.entries(response.monthSessions).map(([month, count]) => ({
+          name: month,
+          value: count,
+        }));
+        console.log("Formatted sessions data:", sessionsData);
+        setSessionsPerMonth(sessionsData);
+      } catch (error) {
+        console.error("Error fetching sessions statistics:", error);
+        return;
+      }
+    };
+    fetchSessionsStats();
+  }, []);
 
   // Simulate API call to fetch usage and energy data
   useEffect(() => {
@@ -319,7 +342,7 @@ export default function OperatorPage() {
           <div className="flex-1 flex flex-col">
             <div className="h-1/5 flex">
               <div className="flex-1 mr-5 rounded-2xl border-2 border-gray-200 flex flex-col items-center justify-center">
-                <span className="text-4xl font-bold">{totalSessions}</span>
+                <span className="text-4xl font-bold">{sessionsStats?.totalSessions}</span>
                 <span className="text-gray-500 text-xl">Total Sessions</span>
               </div>
               <div className="flex-1 ml-5 rounded-2xl border-2 border-gray-200 flex flex-col items-center justify-center">
@@ -333,15 +356,11 @@ export default function OperatorPage() {
               <div className="flex-1 mr-2 flex flex-col">
                 <h2 className="text-2xl font-bold mb-4">Usage Overview</h2>
                 <div className="flex-1 rounded-md mb-4">
-                  <CustomAreaChart data={usageData} dataKey="value" />
+                  <CustomAreaChart data={sessionsPerMonth} dataKey="value" />
                 </div>
                 <div className="flex justify-between text-lg">
                   <span className="text-gray-600">Average Sessions/Month</span>
-                  <span className="font-bold">{averageSessions}</span>
-                </div>
-                <div className="flex justify-between text-lg mt-2">
-                  <span className="text-gray-600">Average Stations</span>
-                  <span className="font-bold">15</span>
+                  <span className="font-bold">{sessionsStats?.averageSessionsPerMonth}</span>
                 </div>
               </div>
               <div className="flex-1 ml-2 flex flex-col">
@@ -352,10 +371,6 @@ export default function OperatorPage() {
                 <div className="flex justify-between text-lg">
                   <span className="text-gray-600">Average Energy/Month</span>
                   <span className="font-bold">{averageEnergy} kWh</span>
-                </div>
-                <div className="flex justify-between text-lg mt-2">
-                  <span className="text-gray-600">Uptime</span>
-                  <span className="font-bold">98,7%</span>
                 </div>
               </div>
             </div>

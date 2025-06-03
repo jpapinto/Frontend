@@ -90,6 +90,14 @@ interface ChargingSlot {
   station: ChargingStation;
 }
 
+interface OperatorSessionsResponse {
+  totalSessions: number;
+  averageSessionsPerMonth: number;
+  monthSessions: {
+    [key: string]: number;
+  };
+}
+
 export type {
   Operator,
   ChargingStation,
@@ -103,4 +111,5 @@ export type {
   ChargingSlotsResponse,
   ChargingStationSlotRequest,
   ChargingSlot,
+  OperatorSessionsResponse,
 };

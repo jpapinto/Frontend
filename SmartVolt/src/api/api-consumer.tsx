@@ -9,6 +9,7 @@ import type {
   ChargingSlotsResponse,
   ChargingStationSlotRequest,
   ChargingSlot,
+  OperatorSessionsResponse,
 } from ".";
 
 const logInAPI = async (
@@ -187,6 +188,20 @@ const addChargingStationSlot = async (
   }
 }
 
+const getSessions = async (
+  axiosInstance: AxiosInstance
+): Promise<OperatorSessionsResponse> => {
+  try {
+    const response = await axiosInstance.get<OperatorSessionsResponse>(
+      `/sessions`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching operator sessions:", error);
+    throw error;
+  }
+}
+
 export {
   logInAPI,
   logOutAPI,
@@ -199,4 +214,5 @@ export {
   getChargingSlotsByStationId,
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
+  getSessions,
 };
