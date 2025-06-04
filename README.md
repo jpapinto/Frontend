@@ -1,3 +1,10 @@
+> Frontend
+
+[![Deploy](https://github.com/TQS-SmartVolt/Frontend/actions/workflows/deploy.yml/badge.svg?branch=dev)](https://github.com/TQS-SmartVolt/Frontend/actions/workflows/deploy.yml)
+[![Staging](https://github.com/TQS-SmartVolt/Frontend/actions/workflows/staging.yml/badge.svg?branch=dev)](https://github.com/TQS-SmartVolt/Frontend/actions/workflows/staging.yml)
+[![Commit Stage](https://github.com/TQS-SmartVolt/Frontend/actions/workflows/development.yml/badge.svg?branch=dev)](https://github.com/TQS-SmartVolt/Frontend/actions/workflows/development.yml)
+
+
 # Frontend
 
 ## Development
