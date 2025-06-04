@@ -10,6 +10,7 @@ import type {
   ChargingStationSlotRequest,
   ChargingSlot,
   ChargingHistoryResponse,
+  ConsumptionResponse,
 } from ".";
 
 const logInAPI = async (
@@ -192,6 +193,20 @@ const getUserBookings = async (
   }
 };
 
+const getUserConsumption = async (
+  axiosInstance: AxiosInstance
+) => {
+  try {
+    const response = await axiosInstance.get<ConsumptionResponse>(
+      `/users/consumption`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user consumption:", error);
+    throw error;
+  }
+} 
+
 export {
   logInAPI,
   getChargingStations,
@@ -203,5 +218,6 @@ export {
   getChargingSlotsByStationId,
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
-  getUserBookings
+  getUserBookings,
+  getUserConsumption
 };

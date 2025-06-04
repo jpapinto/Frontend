@@ -1,11 +1,34 @@
-
+import { useState, useEffect } from "react";
 import { MainLayout, BarChart, ProfileDetails } from "../components";
-
+import { getUserConsumption } from "../api";
+import type { ConsumptionResponse } from "../api"
+import { useAuth } from "../contexts/AuthContext";
 
 export default function ServiceStatisticsPage() {
-  const energyData = [40, 70, 20, 60, 65, 45, 80, 35, 60, 75, 30, 45];
+  const { axiosInstance } = useAuth();
+  const [consumptionData, setConsumptionData] = useState<number[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch user consumption data
+  useEffect(() => {
+    const fetchConsumptionData = async () => {
+      try {
+        const response: ConsumptionResponse = await getUserConsumption(axiosInstance);
+        // Set the consumptionPerMonth array from the response to the state
+        setConsumptionData(response.consumptionPerMonth);
+        setLoading(false);
+      } catch (err) {
+        setError("Failed to fetch consumption data");
+        console.error("Error fetching consumption data:", err);
+        setLoading(false);
+      }
+    };
+    fetchConsumptionData();
+  }, [axiosInstance]);
+
   const spendingData = [50, 95, 20, 70, 70, 50, 90, 35, 65, 85, 30, 50];
-  const maxEnergy = Math.max(...energyData);
+  const maxEnergy = consumptionData.length > 0 ? Math.max(...consumptionData) : 100; // Default or handle empty case
   const maxSpending = Math.max(...spendingData);
 
   const name = "John Doe"
@@ -18,14 +41,21 @@ export default function ServiceStatisticsPage() {
       <div className="grid grid-cols-12 gap-8 mx-16 min-h-screen mt-6">
         {/* Left Section - 6/12 width */}
         <div className="col-span-7 mt-6 flex flex-col items-center">
-          <BarChart
-              title="Energy Consumption (kWh)"
-              description="Track your energy usage month by month"
-              data={energyData}
-              maxValue={maxEnergy}
-              unit="kWh"
-          />
+          {loading ? (
+            <p className="text-center text-gray-600">Loading energy consumption data...</p>
+          ) : error ? (
+            <p className="text-center text-red-500">{error}</p>
+          ) : (
+            <BarChart
+                title="Energy Consumption (kWh)"
+                description="Track your energy usage month by month"
+                data={consumptionData}
+                maxValue={maxEnergy}
+                unit="kWh"
+            />
+          )}
 
+          {/* Spending chart remains hardcoded for now as per your focus */}
           <BarChart
               title="Spending (€)"
               description="Track your spending usage month by month"

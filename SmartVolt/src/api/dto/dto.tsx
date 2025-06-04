@@ -106,6 +106,10 @@ interface ChargingHistoryResponse {
   cost: number;
 }
 
+interface ConsumptionResponse {
+  consumptionPerMonth: number[];
+}
+
 export type {
   Operator,
   ChargingStation,
@@ -120,5 +124,6 @@ export type {
   ChargingSlotsResponse,
   ChargingStationSlotRequest,
   ChargingSlot,
-  ChargingHistoryResponse
+  ChargingHistoryResponse,
+  ConsumptionResponse
 };
