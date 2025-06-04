@@ -114,7 +114,7 @@ export default function ServiceChargingHistoryPage() {
     return (
       <MainLayout>
         <div className="flex justify-center items-center h-full">
-          <p>Loading charging history...</p>
+          <p data-testid="loading-message">Loading charging history...</p>
         </div>
       </MainLayout>
     );
@@ -124,7 +124,7 @@ export default function ServiceChargingHistoryPage() {
     return (
       <MainLayout>
         <div className="flex justify-center items-center h-full">
-          <p className="text-red-500">{error}</p>
+          <p data-testid="error-message" className="text-red-500">{error}</p>
         </div>
       </MainLayout>
     );
@@ -148,7 +148,7 @@ export default function ServiceChargingHistoryPage() {
           {rows.length > 0 ? (
             <SimpleTable columns={columns} rows={rows}/>
           ) : (
-            <p className="text-center text-gray-600">No charging history found.</p>
+            <p data-testid="no-history-message" className="text-center text-gray-600">No charging history found.</p>
           )}
         </div>
       </div>
