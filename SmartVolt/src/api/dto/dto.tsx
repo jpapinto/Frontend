@@ -136,7 +136,7 @@ export type {
   ChargingSlotsResponse,
   ChargingStationSlotRequest,
   ChargingSlot,
-  ChargingHistoryResponse
+  ChargingHistoryResponse,
   OperatorSessionsResponse,
   OperatorEnergyResponse,
 };

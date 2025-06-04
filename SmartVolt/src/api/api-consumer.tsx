@@ -233,7 +233,7 @@ export {
   getChargingSlotsByStationId,
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
-  getUserBookings
+  getUserBookings,
   getSessions,
   getEnergy,
 };
