@@ -16,8 +16,16 @@ import {
   getChargingStations,
   updateChargingStationStatus,
   addChargingStationSlot,
+  getSessions,
+  getEnergy,
 } from "../api";
-import type { ChargingStation, ChargingStationRequest, ChargingStationSlotRequest } from "../api";
+import type {
+  ChargingStation,
+  ChargingStationRequest,
+  ChargingStationSlotRequest,
+  OperatorSessionsResponse,
+  OperatorEnergyResponse,
+} from "../api";
 
 type Station = {
   id: number;
@@ -32,12 +40,13 @@ export default function OperatorPage() {
   const [stations, setStations] = useState<Station[]>([]);
   const [filteredStations, setFilteredStations] = useState<Station[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [usageData, setUsageData] = useState<any[]>([]);
-  const [energyData, setEnergyData] = useState<any[]>([]);
-  const [totalSessions, setTotalSessions] = useState(0);
-  const [totalEnergy, setTotalEnergy] = useState(0);
-  const [averageSessions, setAverageSessions] = useState(0);
-  const [averageEnergy, setAverageEnergy] = useState(0);
+  const [sessionsStats, setSessionsStats] =
+    useState<OperatorSessionsResponse | null>(null);
+  const [sessionsPerMonth, setSessionsPerMonth] = useState<any[]>([]);
+  const [energyStats, setEnergyStats] = useState<OperatorEnergyResponse | null>(
+    null
+  );
+  const [energyPerMonth, setEnergyPerMonth] = useState<any[]>([]);
   const [isDeactivationModalOpen, setDeactivationModalOpen] = useState(false);
   const [isActivationModalOpen, setActivationModalOpen] = useState(false);
   const [isAddStationModalOpen, setAddStationModalOpen] = useState(false);
@@ -68,7 +77,7 @@ export default function OperatorPage() {
           data-testid="station-card-add-slot"
           onClick={() => {
             selectedStationIdRef.current = station.stationId;
-            setAddChargingSlotModalOpen(true)
+            setAddChargingSlotModalOpen(true);
           }}
           className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg flex items-center justify-center"
         >
@@ -76,7 +85,7 @@ export default function OperatorPage() {
           <span>Add Slot</span>
         </button>,
         station.availability ? (
-            <button
+          <button
             key="deactivate"
             data-testid="station-card-deactivate"
             onClick={() => {
@@ -84,11 +93,11 @@ export default function OperatorPage() {
               setDeactivationModalOpen(true);
             }}
             className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg w-32"
-            >
+          >
             Deactivate
-            </button>
-          ) : (
-            <button
+          </button>
+        ) : (
+          <button
             key="activate"
             data-testid="station-card-activate"
             onClick={() => {
@@ -96,15 +105,14 @@ export default function OperatorPage() {
               setActivationModalOpen(true);
             }}
             className="bg-blue-primary hover:bg-blue-primary-hover cursor-pointer text-white px-4 py-1.5 rounded-md text-lg w-32"
-            >
+          >
             Activate
-            </button>
+          </button>
         ),
       ],
     }));
   };
 
-  // Simulate API call to fetch stations
   useEffect(() => {
     const fetchStations = async () => {
       try {
@@ -123,52 +131,48 @@ export default function OperatorPage() {
     fetchStations();
   }, [refreshStationsTrigger]);
 
-  // Simulate API call to fetch usage and energy data
+  // Fetch sessions and energy statistics
   useEffect(() => {
-    const fetchUsageData = async () => {
-      // Simulated delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-
-      // Example data
-      const mockUsageData = Array.from({ length: 12 }, (_, index) => ({
-        name: `Month ${index + 1}`,
-        value: Math.floor(Math.random() * 1000),
-      }));
-
-      setUsageData(mockUsageData);
-      setTotalSessions(
-        mockUsageData.reduce((acc, data) => acc + data.value, 0)
-      );
-      setAverageSessions(
-        parseFloat(
-          (
-            mockUsageData.reduce((acc, data) => acc + data.value, 0) /
-            mockUsageData.length
-          ).toFixed(1)
-        )
-      );
+    const fetchSessionsStats = async () => {
+      try {
+        const response: OperatorSessionsResponse = await getSessions(
+          axiosInstance
+        );
+        console.log("Fetched sessions statistics:", response);
+        setSessionsStats(response);
+        const sessionsData = Object.entries(response.monthSessions).map(
+          ([month, count]) => ({
+            name: month,
+            value: count,
+          })
+        );
+        console.log("Formatted sessions data:", sessionsData);
+        setSessionsPerMonth(sessionsData);
+      } catch (error) {
+        console.error("Error fetching sessions statistics:", error);
+        return;
+      }
     };
-    const fetchEnergyData = async () => {
-      // Simulated delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      // Example data
-      const mockEnergyData = Array.from({ length: 12 }, (_, index) => ({
-        name: `Month ${index + 1}`,
-        value: Math.floor(Math.random() * 5000),
-      }));
-      setEnergyData(mockEnergyData);
-      setTotalEnergy(mockEnergyData.reduce((acc, data) => acc + data.value, 0));
-      setAverageEnergy(
-        parseFloat(
-          (
-            mockEnergyData.reduce((acc, data) => acc + data.value, 0) /
-            mockEnergyData.length
-          ).toFixed(2)
-        )
-      );
+    const fetchEnergyStats = async () => {
+      try {
+        const response: OperatorEnergyResponse = await getEnergy(axiosInstance);
+        console.log("Fetched energy statistics:", response);
+        setEnergyStats(response);
+        const energyData = Object.entries(response.monthEnergy).map(
+          ([month, value]) => ({
+            name: month,
+            value,
+          })
+        );
+        console.log("Formatted energy data:", energyData);
+        setEnergyPerMonth(energyData);
+      } catch (error) {
+        console.error("Error fetching energy statistics:", error);
+        return;
+      }
     };
-    fetchUsageData();
-    fetchEnergyData();
+    fetchSessionsStats();
+    fetchEnergyStats();
   }, []);
 
   // Filter when search term changes
@@ -230,7 +234,7 @@ export default function OperatorPage() {
         name: stationData.name,
         address: stationData.address,
         latitude: stationData.latitude,
-        longitude: stationData.longitude
+        longitude: stationData.longitude,
       };
       const result = await postChargingStation(axiosInstance, newStation);
       console.log("New charging station added:", result);
@@ -249,7 +253,8 @@ export default function OperatorPage() {
     try {
       const newSlot: ChargingStationSlotRequest = {
         pricePerKWh: slotData.price,
-        chargingSpeed: slotData.speed.charAt(0).toUpperCase() + slotData.speed.slice(1),
+        chargingSpeed:
+          slotData.speed.charAt(0).toUpperCase() + slotData.speed.slice(1),
       };
       addChargingStationSlot(
         axiosInstance,
@@ -303,7 +308,10 @@ export default function OperatorPage() {
                 />
               ))
             ) : (
-              <div className="mt-5 text-gray-500 text-2xl" data-testid="no-stations-message">
+              <div
+                className="mt-5 text-gray-500 text-2xl"
+                data-testid="no-stations-message"
+              >
                 No stations found
               </div>
             )}
@@ -319,11 +327,21 @@ export default function OperatorPage() {
           <div className="flex-1 flex flex-col">
             <div className="h-1/5 flex">
               <div className="flex-1 mr-5 rounded-2xl border-2 border-gray-200 flex flex-col items-center justify-center">
-                <span className="text-4xl font-bold">{totalSessions}</span>
+                <span
+                  className="text-4xl font-bold"
+                  data-testid="operator-total-sessions"
+                >
+                  {sessionsStats?.totalSessions}
+                </span>
                 <span className="text-gray-500 text-xl">Total Sessions</span>
               </div>
               <div className="flex-1 ml-5 rounded-2xl border-2 border-gray-200 flex flex-col items-center justify-center">
-                <span className="text-4xl font-bold">{totalEnergy} kWh</span>
+                <span
+                  className="text-4xl font-bold"
+                  data-testid="operator-total-energy"
+                >
+                  {energyStats?.totalEnergy} kWh
+                </span>
                 <span className="text-gray-500 text-xl">
                   Total Energy Delivered
                 </span>
@@ -333,29 +351,31 @@ export default function OperatorPage() {
               <div className="flex-1 mr-2 flex flex-col">
                 <h2 className="text-2xl font-bold mb-4">Usage Overview</h2>
                 <div className="flex-1 rounded-md mb-4">
-                  <CustomAreaChart data={usageData} dataKey="value" />
+                  <CustomAreaChart data={sessionsPerMonth} dataKey="value" />
                 </div>
                 <div className="flex justify-between text-lg">
                   <span className="text-gray-600">Average Sessions/Month</span>
-                  <span className="font-bold">{averageSessions}</span>
-                </div>
-                <div className="flex justify-between text-lg mt-2">
-                  <span className="text-gray-600">Average Stations</span>
-                  <span className="font-bold">15</span>
+                  <span
+                    className="font-bold"
+                    data-testid="operator-average-sessions"
+                  >
+                    {sessionsStats?.averageSessionsPerMonth}
+                  </span>
                 </div>
               </div>
               <div className="flex-1 ml-2 flex flex-col">
                 <h2 className="text-2xl font-bold mb-4">Energy Delivered</h2>
                 <div className="flex-1 rounded-md mb-4">
-                  <CustomAreaChart data={energyData} dataKey="value" />
+                  <CustomAreaChart data={energyPerMonth} dataKey="value" />
                 </div>
                 <div className="flex justify-between text-lg">
                   <span className="text-gray-600">Average Energy/Month</span>
-                  <span className="font-bold">{averageEnergy} kWh</span>
-                </div>
-                <div className="flex justify-between text-lg mt-2">
-                  <span className="text-gray-600">Uptime</span>
-                  <span className="font-bold">98,7%</span>
+                  <span
+                    className="font-bold"
+                    data-testid="operator-average-energy"
+                  >
+                    {energyStats?.averageEnergyPerMonth} kWh
+                  </span>
                 </div>
               </div>
             </div>
