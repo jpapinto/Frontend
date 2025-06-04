@@ -3,18 +3,15 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
 
-import {
-  type LoginCredentials
-} from '../api';
-import {
-  logInAPI,
-  logOutAPI,
-} from '../api';
+import { type LoginCredentials, type SignUpRequestProps } from "../api";
+import { logInAPI } from "../api";
 
 interface AuthContextType {
   axiosInstance: any;
-    login: (credentials: LoginCredentials) => Promise<void>;
-    logout: () => void;
+  login: (credentials: LoginCredentials) => Promise<void>;
+  signUp: (data: SignUpRequestProps) => Promise<void>;
+  logout: () => void;
+  hasToken: () => boolean;
   // other methods like signup, reset password, etc.
 }
 
@@ -46,7 +43,6 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
     },
   });
 
-
   if (token) {
     axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${token}`;
   }
@@ -54,48 +50,76 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   axiosInstance.interceptors.response.use(
     (response) => response,
     async (error) => {
-      if (error.response?.status === 401) {
-          navigate('/login');
+      if (error.response?.status === 403) {
+        navigate("/login");
       }
       return Promise.reject(error);
     }
   );
 
-    // login method
-    const login = async (credentials: LoginCredentials) => {
-      try {
-          const response = await logInAPI(axiosInstance, credentials.email, credentials.password);
+  // login method
+  const login = async (credentials: LoginCredentials) => {
+    try {
+      const response = await logInAPI(
+        axiosInstance,
+        credentials.email,
+        credentials.password
+      );
 
-          setToken(response.data.token);
-          Cookies.set(tokenName, response.data.token, { expires: 15, secure: false, sameSite: 'strict' });
-          axiosInstance.defaults.headers.common["Authorization"] = `Bearer ${response.data.token}`;
+      setToken(response.data.token);
+      Cookies.set(tokenName, response.data.token, {
+        expires: 15,
+        secure: false,
+        sameSite: "strict",
+      });
+      axiosInstance.defaults.headers.common[
+        "Authorization"
+      ] = `Bearer ${response.data.token}`;
 
-          if (response.data.roles.includes("ROLE_STATION_OPERATOR")) {
-            navigate('/operator'); // navigate to station page
-          } else {
-            navigate("/service/stations-map")
-          }
-
-      } catch (error) {
-          console.log('Login error:', error);
-          throw error;
+      if (response.data.roles.includes("ROLE_STATION_OPERATOR")) {
+        navigate("/operator"); // navigate to station page
+      } else {
+        navigate("/service/stations-map");
       }
-    };
+    } catch (error) {
+      console.log("Login error:", error);
+      throw error;
+    }
+  };
 
-    // logout method
-    const logout = async () => {
-      try {
-        await logOutAPI(axiosInstance);
-        navigate('/login'); // navigate to login page
-      } catch (error) {
-        console.log('Logout error:', error);
+  const signUp = async (data: SignUpRequestProps) => {
+    try {
+      const response = await axiosInstance.post("/auth/sign-up", data);
+      if (response) {
+        console.log(response);
+        navigate("/login");
       }
-    };
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
+  };
+
+  // logout method
+  const logout = () => {
+    try {
+      Cookies.remove(tokenName);
+      navigate("/login"); // navigate to login page
+    } catch (error) {
+      console.log("Logout error:", error);
+    }
+  };
+
+  const hasToken = () => {
+    return !!Cookies.get(tokenName);
+  };
 
   const value = {
     axiosInstance,
     login,
+    signUp,
     logout,
+    hasToken
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

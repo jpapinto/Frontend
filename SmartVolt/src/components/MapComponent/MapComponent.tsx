@@ -3,6 +3,10 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import "leaflet.heat";
+import markerIconPng from "../../assets/icons/marker.png";
+
+// If using Vite, ensure vite.config.ts includes: assetsInclude: ['**/*.png']
+// If using Webpack, ensure file-loader or asset modules are configured for images
 // import { useAuth } from "../../contexts/AuthContext";
 
 declare module "leaflet" {
@@ -77,12 +81,10 @@ const HeatmapLayer: React.FC<{ markers: CustomMarker[] }> = ({ markers }) => {
 
 
 const defaultBlueMarker = L.icon({
-  iconUrl: new URL("https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png").toString(),
+  iconUrl: markerIconPng,
   iconSize: [25, 41],
   iconAnchor: [12, 41],
   popupAnchor: [1, -34],
-  shadowUrl: new URL("https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png").toString(),
-  shadowSize: [41, 41],
 });
 
 const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, viewMode }) => {
@@ -93,11 +95,12 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
     const icons: Record<string, L.Icon> = {};
     markers.forEach((marker) => {
       icons[marker.stationID] = L.icon({
-      iconUrl: defaultBlueMarker.options.iconUrl || "",
-      iconSize: [25, 32],       // <- Better size
-      iconAnchor: [12, 32],     // <- Center bottom point
-      popupAnchor: [1, -32],
-      className: "rounded-lg",
+        iconUrl: defaultBlueMarker.options.iconUrl || "",
+        iconSize: [75, 82],       // <- Better size
+        iconAnchor: [36, 50],     // <- Center bottom point
+        popupAnchor: [1, -32],
+        className: "rounded-lg",
+        crossOrigin: "anonymous",
       });
     });
     setMarkerIcons(icons);

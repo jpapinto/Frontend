@@ -37,16 +37,6 @@ const logInAPI = async (
   }
 };
 
-const logOutAPI = async (axiosInstance: AxiosInstance) => {
-  try {
-    const response = await axiosInstance.post("/auth/sign-out");
-    return response;
-  } catch (error) {
-    console.log("Error logging out:", error);
-    throw error;
-  }
-};
-
 const postChargingStation = async (
   axiosInstance: AxiosInstance,
   chargingStation: ChargingStationRequest
@@ -204,7 +194,6 @@ const getUserBookings = async (
 
 export {
   logInAPI,
-  logOutAPI,
   getChargingStations,
   postChargingStation,
   updateChargingStationStatus,
