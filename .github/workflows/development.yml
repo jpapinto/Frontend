@@ -1,4 +1,4 @@
-name: Development
+name: Commit Stage
 
 on:
   push:
