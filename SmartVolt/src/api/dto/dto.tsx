@@ -106,6 +106,14 @@ interface ChargingHistoryResponse {
   cost: number;
 }
 
+interface ConsumptionResponse {
+  consumptionPerMonth: number[];
+}
+
+interface SpendingResponse {
+  spendingPerMonth: number[];
+}
+
 interface OperatorSessionsResponse {
   totalSessions: number;
   averageSessionsPerMonth: number;
@@ -144,6 +152,8 @@ export type {
   ChargingStationSlotRequest,
   ChargingSlot,
   ChargingHistoryResponse,
+  ConsumptionResponse,
+  SpendingResponse,
   OperatorSessionsResponse,
   OperatorEnergyResponse,
   UserInfoResponse,
