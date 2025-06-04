@@ -6,13 +6,14 @@ interface BarChartProps {
   data: number[]; // length 12, one per month
   maxValue: number;
   unit?: string;
+  "data-testid"?: string;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const BarChart: React.FC<BarChartProps> = ({ title, description, data, maxValue, unit = "" }) => {
+const BarChart: React.FC<BarChartProps> = ({ title, description, data, maxValue, unit = "", ...rest }) => {
   return (
-    <div className="mb-16">
+    <div className="mb-16" {...rest}>
       {/* Title */}
       <div className="flex items-center space-x-3 mb-2">
         <span className="text-3xl">📊</span>
@@ -20,10 +21,10 @@ const BarChart: React.FC<BarChartProps> = ({ title, description, data, maxValue,
       </div>
 
       {/* Description */}
-      <p className="text-xl text-gray-600 mb-6" data-testid="bar-chart-description">{description}</p>
+      <p className="text-xl text-gray-600 mb-6" data-testid="chart-description-text">{description}</p>
 
       {/* Chart */}
-      <div className="flex items-end space-x-4 h-72" data-testid="bar-chart-container">
+      <div className="flex items-end space-x-4 h-72" data-testid="chart-visual-container">
         {data.map((value, index) => {
           const heightPercent = (value / maxValue) * 100;
 

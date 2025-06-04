@@ -67,6 +67,7 @@ export default function ServiceStatisticsPage() {
                 data={consumptionData}
                 maxValue={maxEnergy}
                 unit="kWh"
+                data-testid="energy-consumption-chart"
             />
           )}
 
@@ -77,6 +78,7 @@ export default function ServiceStatisticsPage() {
               data={spendingData}
               maxValue={maxSpending}
               unit="€"
+              data-testid="spending-chart"
           />
         </div>
 
