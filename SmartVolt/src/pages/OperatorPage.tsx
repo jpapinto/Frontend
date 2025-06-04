@@ -43,8 +43,9 @@ export default function OperatorPage() {
   const [sessionsStats, setSessionsStats] =
     useState<OperatorSessionsResponse | null>(null);
   const [sessionsPerMonth, setSessionsPerMonth] = useState<any[]>([]);
-  const [energyStats, setEnergyStats] =
-    useState<OperatorEnergyResponse | null>(null);
+  const [energyStats, setEnergyStats] = useState<OperatorEnergyResponse | null>(
+    null
+  );
   const [energyPerMonth, setEnergyPerMonth] = useState<any[]>([]);
   const [isDeactivationModalOpen, setDeactivationModalOpen] = useState(false);
   const [isActivationModalOpen, setActivationModalOpen] = useState(false);
@@ -326,13 +327,21 @@ export default function OperatorPage() {
           <div className="flex-1 flex flex-col">
             <div className="h-1/5 flex">
               <div className="flex-1 mr-5 rounded-2xl border-2 border-gray-200 flex flex-col items-center justify-center">
-                <span className="text-4xl font-bold">
+                <span
+                  className="text-4xl font-bold"
+                  data-testid="operator-total-sessions"
+                >
                   {sessionsStats?.totalSessions}
                 </span>
                 <span className="text-gray-500 text-xl">Total Sessions</span>
               </div>
               <div className="flex-1 ml-5 rounded-2xl border-2 border-gray-200 flex flex-col items-center justify-center">
-                <span className="text-4xl font-bold">{energyStats?.totalEnergy} kWh</span>
+                <span
+                  className="text-4xl font-bold"
+                  data-testid="operator-total-energy"
+                >
+                  {energyStats?.totalEnergy} kWh
+                </span>
                 <span className="text-gray-500 text-xl">
                   Total Energy Delivered
                 </span>
@@ -346,7 +355,10 @@ export default function OperatorPage() {
                 </div>
                 <div className="flex justify-between text-lg">
                   <span className="text-gray-600">Average Sessions/Month</span>
-                  <span className="font-bold">
+                  <span
+                    className="font-bold"
+                    data-testid="operator-average-sessions"
+                  >
                     {sessionsStats?.averageSessionsPerMonth}
                   </span>
                 </div>
@@ -358,7 +370,12 @@ export default function OperatorPage() {
                 </div>
                 <div className="flex justify-between text-lg">
                   <span className="text-gray-600">Average Energy/Month</span>
-                  <span className="font-bold">{energyStats?.averageEnergyPerMonth} kWh</span>
+                  <span
+                    className="font-bold"
+                    data-testid="operator-average-energy"
+                  >
+                    {energyStats?.averageEnergyPerMonth} kWh
+                  </span>
                 </div>
               </div>
             </div>
