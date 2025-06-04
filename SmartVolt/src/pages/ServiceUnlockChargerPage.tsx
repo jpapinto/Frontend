@@ -23,6 +23,10 @@ export default function ServiceUnlockChargerPage() {
     const [isActionModalOpen, setActionModalOpen] = useState(false);
     const [selectedBookingId, setSelectedBookingId] = useState<number | null>(null);
 
+    const handleCheckDetails = () => () => {
+        navigate("/service/session", { state: { bookingId: selectedBookingId } });
+    };
+
     // Simulate API call
     useEffect(() => {
         const fetchBookings = async () => {
@@ -65,6 +69,10 @@ export default function ServiceUnlockChargerPage() {
                             actions: [
                                 <button
                                     key="charging"
+                                    onClick={() => {
+                                        setSelectedBookingId(booking.bookingId);
+                                        handleCheckDetails()();
+                                    }}
                                     className="bg-gray-300 text-gray-700 px-4 py-1.5 rounded-md text-lg cursor-pointer"
                                 >
                                     Charging: Check Details
