@@ -11,6 +11,7 @@ export {
   getUserBookings,
   getSessions,
   getEnergy,
+  getUserInfo,
 } from "./api-consumer";
 
 export type {
@@ -30,6 +31,7 @@ export type {
   ChargingHistoryResponse,
   OperatorSessionsResponse,
   OperatorEnergyResponse,
+  UserInfoResponse,
 } from "./dto/dto";
 
 export { logInAPI } from "./api-consumer";

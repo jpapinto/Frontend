@@ -12,6 +12,7 @@ import type {
   ChargingHistoryResponse,
   OperatorSessionsResponse,
   OperatorEnergyResponse,
+  UserInfoResponse,
 } from ".";
 
 const logInAPI = async (
@@ -222,6 +223,20 @@ const getEnergy = async (
   }
 }
 
+const getUserInfo = async (
+  axiosInstance: AxiosInstance
+): Promise<UserInfoResponse> => {
+  try {
+    const response = await axiosInstance.get<UserInfoResponse>(
+      `/users`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user info:", error);
+    throw error;
+  }
+}
+
 export {
   logInAPI,
   getChargingStations,
@@ -236,4 +251,5 @@ export {
   getUserBookings,
   getSessions,
   getEnergy,
+  getUserInfo,
 };
