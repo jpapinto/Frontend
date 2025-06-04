@@ -41,7 +41,7 @@ export default function SimpleTable({
 
   return (
     <div className="relative overflow-x-auto rounded-lg shadow-md">
-      <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+      <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400" data-testid="simple-table">
         <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
           <tr>
             {columns.map((col, index) => (

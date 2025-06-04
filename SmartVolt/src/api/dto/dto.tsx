@@ -96,6 +96,16 @@ interface ChargingSlot {
   station: ChargingStation;
 }
 
+interface ChargingHistoryResponse {
+  startTime: string;
+  chargingStationName: string;
+  chargingSpeed: string;
+  power: number;
+  energyDelivered: number;
+  pricePerKWh: number;
+  cost: number;
+}
+
 export type {
   Operator,
   ChargingStation,
@@ -110,4 +120,5 @@ export type {
   ChargingSlotsResponse,
   ChargingStationSlotRequest,
   ChargingSlot,
+  ChargingHistoryResponse
 };
