@@ -3,6 +3,12 @@ interface LoginCredentials {
   password: string;
 }
 
+interface SignUpRequestProps {
+  name: string;
+  email: string;
+  password: string;
+}
+
 interface LoginResponse {
   token: string;
   userId: number;
@@ -90,6 +96,16 @@ interface ChargingSlot {
   station: ChargingStation;
 }
 
+interface ChargingHistoryResponse {
+  startTime: string;
+  chargingStationName: string;
+  chargingSpeed: string;
+  power: number;
+  energyDelivered: number;
+  pricePerKWh: number;
+  cost: number;
+}
+
 interface OperatorSessionsResponse {
   totalSessions: number;
   averageSessionsPerMonth: number;
@@ -112,6 +128,7 @@ export type {
   ChargingStationRequest,
   LoginCredentials,
   LoginResponse,
+  SignUpRequestProps,
   BookingRequest,
   BookingResponse,
   ChargingStationsResponse,
@@ -119,6 +136,7 @@ export type {
   ChargingSlotsResponse,
   ChargingStationSlotRequest,
   ChargingSlot,
+  ChargingHistoryResponse
   OperatorSessionsResponse,
   OperatorEnergyResponse,
 };

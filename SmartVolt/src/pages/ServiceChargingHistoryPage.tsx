@@ -1,6 +1,11 @@
 import { MainLayout, SeverityLabel, SimpleTable } from "../components";
 import type { CollumnDefinition } from "../components/Tables/SimpleTable";
 
+import { useAuth } from "../contexts/AuthContext";
+import { getUserBookings } from "../api";
+import type { ChargingHistoryResponse } from "../api"
+
+
 import { BsEvStation } from "react-icons/bs";
 import { IoMdSpeedometer } from "react-icons/io";
 import { MdPower } from "react-icons/md";
@@ -10,7 +15,13 @@ import { LuFileSearch } from "react-icons/lu";
 import { GiMoneyStack } from "react-icons/gi";
 import { FiUser } from "react-icons/fi";
 
+import { useEffect, useState } from "react";
+
 export default function ServiceChargingHistoryPage() {
+  const { axiosInstance } = useAuth();// Destructure user from useAuth
+  const [chargingHistory, setChargingHistory] = useState<ChargingHistoryResponse[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   function getTextColor(level: "Fast" | "Medium" | "Slow") {
     switch (level) {
@@ -42,26 +53,83 @@ export default function ServiceChargingHistoryPage() {
     { name: "Date", sortable: false, icon: <BsCalendarDateFill /> },
     { name: "Station", sortable: false, icon: <BsEvStation /> },
     { name: "Charging Speed", sortable: false, icon: <IoMdSpeedometer /> },
-    { name: "Charging Power (kW)", sortable: false, initialSortDirection: "desc", icon: <MdPower /> },
+    { name: "Charging Power (kW)", sortable: false, icon: <MdPower /> },
     { name: "Energy Delivered (kWh)", sortable: false, icon: <SlEnergy /> },
     { name: "Price per kWh", sortable: false, icon: <LuFileSearch /> },
     { name: "Cost", sortable: false, icon: <GiMoneyStack /> },
   ];
 
-  const rows = [
-    ["Apr 12 2025, 10:30 ", "Elm Street EV Hub", <SeverityLabel key="row-1-label" text="Fast" textColor={getTextColor("Fast")} bgColor={getBgColor("Fast")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 11:00 ", "Elm Street EV Hub", <SeverityLabel key="row-2-label" text="Slow" textColor={getTextColor("Slow")} bgColor={getBgColor("Slow")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 11:30 ", "Elm Street EV Hub", <SeverityLabel key="row-3-label" text="Fast" textColor={getTextColor("Fast")} bgColor={getBgColor("Fast")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 12:00 ", "Elm Street EV Hub", <SeverityLabel key="row-4-label" text="Medium" textColor={getTextColor("Medium")} bgColor={getBgColor("Medium")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 12:30 ", "Elm Street EV Hub", <SeverityLabel key="row-5-label" text="Slow" textColor={getTextColor("Slow")} bgColor={getBgColor("Slow")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 13:00 ", "Elm Street EV Hub", <SeverityLabel key="row-6-label" text="Medium" textColor={getTextColor("Medium")} bgColor={getBgColor("Medium")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 13:30 ", "Elm Street EV Hub", <SeverityLabel key="row-7-label" text="Slow" textColor={getTextColor("Slow")} bgColor={getBgColor("Slow")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-    ["Apr 12 2025, 14:00 ", "Elm Street EV Hub", <SeverityLabel key="row-8-label" text="Fast" textColor={getTextColor("Fast")} bgColor={getBgColor("Fast")}/>, "22 kW", "11 kWh", "0.25€", "2.75€"],
-  ];
+  // Fetch user bookings from the API
+  useEffect(() => {
+    const fetchBookings = async () => {
+      // No need to check for userId here, as it's handled on the backend
+      try {
+        setLoading(true);
+        // Call getUserBookings without the userId parameter
+        const data = await getUserBookings(axiosInstance);
+        setChargingHistory(data);
+      } catch (err) {
+        console.error("Failed to fetch charging history:", err);
+        setError("Failed to load charging history. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const handleSort = (index: number, direction: "asc" | "desc") => {
-    console.log(`Sort by column ${index} with direction ${direction}`);
+    fetchBookings();
+  }, [axiosInstance]);
+
+
+  // Transform API data into table rows
+  const rows = chargingHistory.map((booking, index) => {
+    const bookingDate = new Date(booking.startTime);
+    const formattedDate = bookingDate.toLocaleDateString("en-US", {
+      month: "short",
+      day: "2-digit",
+      year: "numeric",
+    });
+    const formattedTime = bookingDate.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false, // Use 24-hour format
+    });
+
+    return [
+      `${formattedDate}, ${formattedTime}`, // Format date and time
+      booking.chargingStationName,
+      <SeverityLabel
+        key={`row-${index}-label`}
+        text={booking.chargingSpeed}
+        textColor={getTextColor(booking.chargingSpeed as "Fast" | "Medium" | "Slow")}
+        bgColor={getBgColor(booking.chargingSpeed as "Fast" | "Medium" | "Slow")}
+      />,
+      `${booking.power} kW`,
+      `${booking.energyDelivered} kWh`,
+      `${booking.pricePerKWh.toFixed(2)}€`, // Format currency
+      `${booking.cost.toFixed(2)}€`, // Format currency
+    ];
+  });
+
+  if (loading) {
+    return (
+      <MainLayout>
+        <div className="flex justify-center items-center h-full">
+          <p data-testid="loading-message">Loading charging history...</p>
+        </div>
+      </MainLayout>
+    );
   }
+  
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="flex justify-center items-center h-full">
+          <p data-testid="error-message" className="text-red-500">{error}</p>
+        </div>
+      </MainLayout>
+    );
+  }
+
 
   return (
     <MainLayout>
@@ -77,7 +145,11 @@ export default function ServiceChargingHistoryPage() {
       {/* Centered Table */}
       <div className="flex justify-center items-center p-6">
         <div className="overflow-x-auto w-full max-w-6xl">
-          <SimpleTable columns={columns} rows={rows} onSort={handleSort} />
+          {rows.length > 0 ? (
+            <SimpleTable columns={columns} rows={rows}/>
+          ) : (
+            <p data-testid="no-history-message" className="text-center text-gray-600">No charging history found.</p>
+          )}
         </div>
       </div>
     </MainLayout>

@@ -9,6 +9,7 @@ import type {
   ChargingSlotsResponse,
   ChargingStationSlotRequest,
   ChargingSlot,
+  ChargingHistoryResponse,
   OperatorSessionsResponse,
   OperatorEnergyResponse,
 } from ".";
@@ -34,16 +35,6 @@ const logInAPI = async (
     return response;
   } catch (error) {
     console.log("Error logging in:", error);
-    throw error;
-  }
-};
-
-const logOutAPI = async (axiosInstance: AxiosInstance) => {
-  try {
-    const response = await axiosInstance.post("/auth/sign-out");
-    return response;
-  } catch (error) {
-    console.log("Error logging out:", error);
     throw error;
   }
 };
@@ -189,6 +180,20 @@ const addChargingStationSlot = async (
   }
 }
 
+const getUserBookings = async (
+  axiosInstance: AxiosInstance
+) => {
+  try {
+    const response = await axiosInstance.get<ChargingHistoryResponse[]>(
+      `/users/bookings`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user bookings:", error);
+    throw error;
+  }
+};
+
 const getSessions = async (
   axiosInstance: AxiosInstance
 ): Promise<OperatorSessionsResponse> => {
@@ -219,7 +224,6 @@ const getEnergy = async (
 
 export {
   logInAPI,
-  logOutAPI,
   getChargingStations,
   postChargingStation,
   updateChargingStationStatus,
@@ -229,6 +233,7 @@ export {
   getChargingSlotsByStationId,
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
+  getUserBookings
   getSessions,
   getEnergy,
 };
