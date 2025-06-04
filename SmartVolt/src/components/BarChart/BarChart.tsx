@@ -20,10 +20,10 @@ const BarChart: React.FC<BarChartProps> = ({ title, description, data, maxValue,
       </div>
 
       {/* Description */}
-      <p className="text-xl text-gray-600 mb-6">{description}</p>
+      <p className="text-xl text-gray-600 mb-6" data-testid="bar-chart-description">{description}</p>
 
       {/* Chart */}
-      <div className="flex items-end space-x-4 h-72">
+      <div className="flex items-end space-x-4 h-72" data-testid="bar-chart-container">
         {data.map((value, index) => {
           const heightPercent = (value / maxValue) * 100;
 

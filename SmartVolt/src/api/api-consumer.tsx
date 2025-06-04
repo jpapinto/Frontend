@@ -11,6 +11,7 @@ import type {
   ChargingSlot,
   ChargingHistoryResponse,
   ConsumptionResponse,
+  SpendingResponse
 } from ".";
 
 const logInAPI = async (
@@ -207,6 +208,20 @@ const getUserConsumption = async (
   }
 } 
 
+const getUserSpending = async (
+  axiosInstance: AxiosInstance
+) => {
+  try {
+    const response = await axiosInstance.get<SpendingResponse>(
+      `/users/spending`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user spending:", error);
+    throw error;
+  }
+}
+
 export {
   logInAPI,
   getChargingStations,
@@ -219,5 +234,6 @@ export {
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
   getUserBookings,
-  getUserConsumption
+  getUserConsumption,
+  getUserSpending
 };

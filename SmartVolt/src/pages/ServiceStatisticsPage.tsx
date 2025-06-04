@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { MainLayout, BarChart, ProfileDetails } from "../components";
-import { getUserConsumption } from "../api";
-import type { ConsumptionResponse } from "../api"
+import { getUserConsumption, getUserSpending } from "../api";
+import type { ConsumptionResponse, SpendingResponse } from "../api"
 import { useAuth } from "../contexts/AuthContext";
 
 export default function ServiceStatisticsPage() {
   const { axiosInstance } = useAuth();
   const [consumptionData, setConsumptionData] = useState<number[]>([]);
+  const [spendingData, setSpendingData] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,7 +28,21 @@ export default function ServiceStatisticsPage() {
     fetchConsumptionData();
   }, [axiosInstance]);
 
-  const spendingData = [50, 95, 20, 70, 70, 50, 90, 35, 65, 85, 30, 50];
+  // Fetch user spending data
+  useEffect(() => {
+    const fetchSpendingData = async () => {
+      try {
+        const response: SpendingResponse = await getUserSpending(axiosInstance);
+        // Set the spendingPerMonth array from the response to the state
+        setSpendingData(response.spendingPerMonth);
+      } catch (err) {
+        setError("Failed to fetch spending data");
+        console.error("Error fetching spending data:", err);
+      }
+    };
+    fetchSpendingData();
+  }, [axiosInstance]);
+
   const maxEnergy = consumptionData.length > 0 ? Math.max(...consumptionData) : 100; // Default or handle empty case
   const maxSpending = Math.max(...spendingData);
 
