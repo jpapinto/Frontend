@@ -49,6 +49,7 @@ const CompletePayment: React.FC<CompletePaymentProps> = ({
           onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
           placeholder="---- ---- ---- ----"
           className="w-full p-2 border border-gray-300 rounded-xl"
+          data-testid="card-number-input"
         />
       </div>
 
@@ -63,6 +64,7 @@ const CompletePayment: React.FC<CompletePaymentProps> = ({
             onChange={(e) => setExpirationDate(formatExpirationDate(e.target.value))}
             placeholder="MM/YY"
             className="w-full p-2 border border-gray-300 rounded-xl"
+            data-testid="expiration-date-input"
           />
         </div>
         <div className="flex-1">
@@ -75,6 +77,7 @@ const CompletePayment: React.FC<CompletePaymentProps> = ({
             onChange={(e) => setCvc(formatCVC(e.target.value))}
             placeholder="CVC"
             className="w-full p-2 border border-gray-300 rounded-xl"
+            data-testid="cvc-input"
           />
         </div>
       </div>

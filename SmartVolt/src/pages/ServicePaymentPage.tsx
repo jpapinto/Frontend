@@ -155,7 +155,9 @@ export default function ServicePaymentPage() {
             setCvc={setCvc}
           />
 
-          <SimpleButton text="Confirm Payment" onClick={handleConfirmPayment} />
+          <div className="bg-blue-primary border-blue-primary text-white hover:bg-blue-primary-hover hover:border-blue-primary-hover w-64 h-12 rounded-xl flex flex-col items-center justify-center border-4 text-center text-2xl cursor-pointer transition-colors duration-200" onClick={handleConfirmPayment} data-testid="confirm-payment-button">
+            <div>Confirm Payment</div>
+          </div>
           <SimpleButton 
             text="Cancel Payment" 
             onClick={handleConfirmCancelPayment} 
