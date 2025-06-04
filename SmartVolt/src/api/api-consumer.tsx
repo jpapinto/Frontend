@@ -10,6 +10,8 @@ import type {
   ChargingStationSlotRequest,
   ChargingSlot,
   ChargingHistoryResponse,
+  OperatorSessionsResponse,
+  OperatorEnergyResponse,
   ConsumptionResponse,
   SpendingResponse
 } from ".";
@@ -194,6 +196,34 @@ const getUserBookings = async (
   }
 };
 
+const getSessions = async (
+  axiosInstance: AxiosInstance
+): Promise<OperatorSessionsResponse> => {
+  try {
+    const response = await axiosInstance.get<OperatorSessionsResponse>(
+      `/sessions`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching operator sessions:", error);
+    throw error;
+  }
+}
+
+const getEnergy = async (
+  axiosInstance: AxiosInstance
+): Promise<OperatorEnergyResponse> => {
+  try {
+    const response = await axiosInstance.get<OperatorEnergyResponse>(
+      `/bookings/consumption`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching operator energy data:", error);
+    throw error;
+  }
+}
+
 const getUserConsumption = async (
   axiosInstance: AxiosInstance
 ) => {
@@ -234,6 +264,8 @@ export {
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
   getUserBookings,
+  getSessions,
+  getEnergy,
   getUserConsumption,
   getUserSpending
 };

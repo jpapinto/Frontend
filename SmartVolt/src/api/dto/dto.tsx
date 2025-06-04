@@ -114,6 +114,22 @@ interface SpendingResponse {
   spendingPerMonth: number[];
 }
 
+interface OperatorSessionsResponse {
+  totalSessions: number;
+  averageSessionsPerMonth: number;
+  monthSessions: {
+    [key: string]: number;
+  };
+}
+
+interface OperatorEnergyResponse {
+  totalEnergy: number;
+  averageEnergyPerMonth: number;
+  monthEnergy: {
+    [key: string]: number;
+  };
+}
+
 export type {
   Operator,
   ChargingStation,
@@ -130,5 +146,7 @@ export type {
   ChargingSlot,
   ChargingHistoryResponse,
   ConsumptionResponse,
-  SpendingResponse
+  SpendingResponse,
+  OperatorSessionsResponse,
+  OperatorEnergyResponse,
 };
