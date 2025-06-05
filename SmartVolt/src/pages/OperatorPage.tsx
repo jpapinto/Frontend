@@ -270,7 +270,7 @@ export default function OperatorPage() {
   };
 
   return (
-    <MainLayout>
+    <MainLayout  userType="StationOperator">
       <div className="flex h-screen">
         <div className="flex-1 p-10 flex flex-col">
           {/* Left side content */}
