@@ -96,6 +96,45 @@ interface ChargingSlot {
   station: ChargingStation;
 }
 
+interface Booking {
+  bookingId: number;
+  driver: {
+    userId: number;
+    name: string;
+    email: string;
+    password: string;
+    roles: string[];
+  };
+  slot: {
+    slotId: number;
+    pricePerKWh: number;
+    power: number;
+    chargingSpeed: string;
+    station: {
+      stationId: number;
+      name: string;
+      latitude: number;
+      longitude: number;
+      address: string;
+      availability: boolean;
+      operator: {
+        userId: number;
+        name: string;
+        email: string;
+        password: string;
+        roles: string[];
+      };
+    };
+    locked: boolean;
+  };
+  startTime: string;
+  status: string;
+  cost: number;
+  chargingSession: any | null;
+  payment: any | null;
+  createdAt: string;
+}
+
 interface ChargingHistoryResponse {
   startTime: string;
   chargingStationName: string;
@@ -151,6 +190,7 @@ export type {
   ChargingSlotsResponse,
   ChargingStationSlotRequest,
   ChargingSlot,
+  Booking,
   ChargingHistoryResponse,
   ConsumptionResponse,
   SpendingResponse,

@@ -9,6 +9,7 @@ import type {
   ChargingSlotsResponse,
   ChargingStationSlotRequest,
   ChargingSlot,
+  Booking,
   ChargingHistoryResponse,
   OperatorSessionsResponse,
   OperatorEnergyResponse,
@@ -183,6 +184,33 @@ const addChargingStationSlot = async (
   }
 }
 
+const getBookingsToUnlock = async (
+  axiosInstance: AxiosInstance
+) => {
+  try {
+    const response = await axiosInstance.get<Booking[]>(
+      `/bookings/current-bookings`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching bookings to unlock:", error);
+    throw error;
+  }
+};
+
+const unlockBooking = async (
+  axiosInstance: AxiosInstance,
+  bookingId: number
+) => {
+  try {
+    const response = await axiosInstance.patch(`/bookings/${bookingId}/unlock`);
+    return response.data;
+  } catch (error) {
+    console.error("Error unlocking booking:", error);
+    throw error;
+  }
+};
+
 const getUserBookings = async (
   axiosInstance: AxiosInstance
 ) => {
@@ -278,6 +306,8 @@ export {
   getChargingSlotsByStationId,
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
+  getBookingsToUnlock,
+  unlockBooking,
   getUserBookings,
   getSessions,
   getEnergy,
