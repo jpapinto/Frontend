@@ -16,6 +16,7 @@ export {
   getSessions,
   getEnergy,
   getUserInfo,
+  getBooking,
 } from "./api-consumer";
 
 export type {

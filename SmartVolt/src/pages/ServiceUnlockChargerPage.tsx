@@ -23,10 +23,6 @@ export default function ServiceUnlockChargerPage() {
     const [isActionModalOpen, setActionModalOpen] = useState(false);
     const [selectedBookingId, setSelectedBookingId] = useState<number | null>(null);
 
-    const handleCheckDetails = () => () => {
-        navigate("/service/session", { state: { bookingId: selectedBookingId } });
-    };
-
     // Simulate API call
     useEffect(() => {
         const fetchBookings = async () => {
@@ -55,7 +51,7 @@ export default function ServiceUnlockChargerPage() {
                     }
 
                     // Rule 2: startTime is before now, and startTime+30min is after now, and status is "Used"
-                    if (startTime <= now && endTime > now && booking.status === "Used") {
+                    if (startTime <= now && endTime > now && booking.status === "used") {
                         return {
                             id: booking.slot.station.stationId,
                             title: booking.slot.station.name,
@@ -71,7 +67,7 @@ export default function ServiceUnlockChargerPage() {
                                     key="charging"
                                     onClick={() => {
                                         setSelectedBookingId(booking.bookingId);
-                                        handleCheckDetails()();
+                                        navigate("/service/session", { state: { bookingId: booking.bookingId } });
                                     }}
                                     className="bg-gray-300 text-gray-700 px-4 py-1.5 rounded-md text-lg cursor-pointer"
                                 >

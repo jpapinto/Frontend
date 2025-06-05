@@ -39,7 +39,14 @@ const ChargingDetails: React.FC<ChargingDetailsProps> = ({
 
       <div className="flex justify-between mt-6">
         <span className="text-xl text-gray-700 font-bold">Start Time</span>
-        <span className="text-lg text-gray-700 font-semibold">{startTime}</span>
+        {new Date(startTime).toLocaleString(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        })}
       </div>
 
       <hr className="border-gray-300 mt-2 rounded-full" />
