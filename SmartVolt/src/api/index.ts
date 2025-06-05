@@ -8,7 +8,14 @@ export {
   getChargingSlotsByStationId,
   getChargingStationsByChargingSpeed,
   addChargingStationSlot,
-  getUserBookings
+  getBookingsToUnlock,
+  unlockBooking,
+  getUserBookings,
+  getUserConsumption,
+  getUserSpending,
+  getSessions,
+  getEnergy,
+  getUserInfo,
 } from "./api-consumer";
 
 export type {
@@ -25,7 +32,13 @@ export type {
   SignUpRequestProps,
   ChargingStationSlotRequest,
   ChargingSlot,
-  ChargingHistoryResponse
+  Booking,
+  ChargingHistoryResponse,
+  ConsumptionResponse,
+  SpendingResponse,
+  OperatorSessionsResponse,
+  OperatorEnergyResponse,
+  UserInfoResponse,
 } from "./dto/dto";
 
 export { logInAPI } from "./api-consumer";
