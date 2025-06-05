@@ -26,6 +26,7 @@ module.exports = { // Use module.exports
         extraHeaders: {
           Authorization: `Bearer ${BEARER_TOKEN}`,
         },
+        chromeFlags: ["--headless=new"],
       },
     },
     assert: {
