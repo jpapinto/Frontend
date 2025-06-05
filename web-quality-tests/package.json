@@ -1,0 +1,19 @@
+{
+  "name": "web-quality-tests",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "lhci:evdriver": "lhci collect --config=.lighthouserc.evdriver.cjs --headful && lhci assert --config=.lighthouserc.evdriver.cjs && lhci upload --config=.lighthouserc.evdriver.cjs",
+    "lhci:operator": "lhci collect --config=.lighthouserc.operator.cjs --headful && lhci assert --config=.lighthouserc.operator.cjs && lhci upload --config=.lighthouserc.operator.cjs",
+    "lhci:public": "lhci collect --config=.lighthouserc.public.cjs --headful && lhci assert --config=.lighthouserc.public.cjs && lhci upload --config=.lighthouserc.public.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@lhci/cli": "^0.13.0",
+    "dotenv": "^16.4.5"
+  }
+}
