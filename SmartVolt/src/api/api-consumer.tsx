@@ -12,6 +12,7 @@ import type {
   ChargingHistoryResponse,
   OperatorSessionsResponse,
   OperatorEnergyResponse,
+  UserInfoResponse,
   ConsumptionResponse,
   SpendingResponse
 } from ".";
@@ -236,7 +237,7 @@ const getUserConsumption = async (
     console.error("Error fetching user consumption:", error);
     throw error;
   }
-} 
+}
 
 const getUserSpending = async (
   axiosInstance: AxiosInstance
@@ -248,6 +249,20 @@ const getUserSpending = async (
     return response.data;
   } catch (error) {
     console.error("Error fetching user spending:", error);
+    throw error;
+  }
+}
+
+const getUserInfo = async (
+  axiosInstance: AxiosInstance
+): Promise<UserInfoResponse> => {
+  try {
+    const response = await axiosInstance.get<UserInfoResponse>(
+      `/users`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user info:", error);
     throw error;
   }
 }
@@ -267,5 +282,6 @@ export {
   getSessions,
   getEnergy,
   getUserConsumption,
-  getUserSpending
+  getUserSpending,
+  getUserInfo,
 };

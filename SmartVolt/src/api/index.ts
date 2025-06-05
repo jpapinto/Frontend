@@ -13,6 +13,7 @@ export {
   getUserSpending,
   getSessions,
   getEnergy,
+  getUserInfo,
 } from "./api-consumer";
 
 export type {
@@ -34,6 +35,7 @@ export type {
   SpendingResponse,
   OperatorSessionsResponse,
   OperatorEnergyResponse,
+  UserInfoResponse,
 } from "./dto/dto";
 
 export { logInAPI } from "./api-consumer";

@@ -130,6 +130,13 @@ interface OperatorEnergyResponse {
   };
 }
 
+interface UserInfoResponse {
+  name: string;
+  email: string;
+  totalEnergyConsumed: number;
+  totalMoneySpent: number;
+}
+
 export type {
   Operator,
   ChargingStation,
@@ -149,4 +156,5 @@ export type {
   SpendingResponse,
   OperatorSessionsResponse,
   OperatorEnergyResponse,
+  UserInfoResponse,
 };
