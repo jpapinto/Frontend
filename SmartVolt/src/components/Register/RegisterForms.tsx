@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
 
 const RegisterForms: React.FC = () => {
+  const { signUp } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -10,6 +12,19 @@ const RegisterForms: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     console.log({ name, email, password });
+
+    const signUpSync = async () => {
+      // Simulate a login action
+      console.log("Simulating registration...");
+      await signUp({
+        name: name,
+        email: email,
+        password: password,
+      });
+      console.log("Registered successfully");
+    };
+
+    signUpSync();
   };
 
   return (

@@ -41,8 +41,8 @@ export default function SimpleTable({
 
   return (
     <div className="relative overflow-x-auto rounded-lg shadow-md">
-      <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-        <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+      <table className="w-full text-sm text-left rtl:text-right text-gray-500" data-testid="simple-table">
+        <thead className="text-xs text-gray-700 uppercase bg-gray-50">
           <tr>
             {columns.map((col, index) => (
               <th
@@ -72,10 +72,10 @@ export default function SimpleTable({
           {rows.map((row, rowIndex) => (
             <tr
               key={rowIndex}
-              className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200"
+              className="bg-white border-b border-gray-200"
             >
               {row.map((cell, cellIndex) => (
-                <td key={cellIndex} className="px-6 py-4 text-center font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                <td key={cellIndex} className="px-6 py-4 text-center font-medium text-gray-900 whitespace-nowrap">
                   {cell}
                 </td>
               ))}

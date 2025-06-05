@@ -10,6 +10,12 @@ import type {
   ChargingStationSlotRequest,
   ChargingSlot,
   Booking,
+  ChargingHistoryResponse,
+  OperatorSessionsResponse,
+  OperatorEnergyResponse,
+  UserInfoResponse,
+  ConsumptionResponse,
+  SpendingResponse
 } from ".";
 
 const logInAPI = async (
@@ -33,16 +39,6 @@ const logInAPI = async (
     return response;
   } catch (error) {
     console.log("Error logging in:", error);
-    throw error;
-  }
-};
-
-const logOutAPI = async (axiosInstance: AxiosInstance) => {
-  try {
-    const response = await axiosInstance.post("/auth/sign-out");
-    return response;
-  } catch (error) {
-    console.log("Error logging out:", error);
     throw error;
   }
 };
@@ -215,9 +211,92 @@ const unlockBooking = async (
   }
 };
 
+const getUserBookings = async (
+  axiosInstance: AxiosInstance
+) => {
+  try {
+    const response = await axiosInstance.get<ChargingHistoryResponse[]>(
+      `/users/bookings`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user bookings:", error);
+    throw error;
+  }
+};
+
+const getSessions = async (
+  axiosInstance: AxiosInstance
+): Promise<OperatorSessionsResponse> => {
+  try {
+    const response = await axiosInstance.get<OperatorSessionsResponse>(
+      `/sessions`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching operator sessions:", error);
+    throw error;
+  }
+}
+
+const getEnergy = async (
+  axiosInstance: AxiosInstance
+): Promise<OperatorEnergyResponse> => {
+  try {
+    const response = await axiosInstance.get<OperatorEnergyResponse>(
+      `/bookings/consumption`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching operator energy data:", error);
+    throw error;
+  }
+}
+
+const getUserConsumption = async (
+  axiosInstance: AxiosInstance
+) => {
+  try {
+    const response = await axiosInstance.get<ConsumptionResponse>(
+      `/users/consumption`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user consumption:", error);
+    throw error;
+  }
+}
+
+const getUserSpending = async (
+  axiosInstance: AxiosInstance
+) => {
+  try {
+    const response = await axiosInstance.get<SpendingResponse>(
+      `/users/spending`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user spending:", error);
+    throw error;
+  }
+}
+
+const getUserInfo = async (
+  axiosInstance: AxiosInstance
+): Promise<UserInfoResponse> => {
+  try {
+    const response = await axiosInstance.get<UserInfoResponse>(
+      `/users`
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user info:", error);
+    throw error;
+  }
+}
+
 export {
   logInAPI,
-  logOutAPI,
   getChargingStations,
   postChargingStation,
   updateChargingStationStatus,
@@ -229,4 +308,10 @@ export {
   addChargingStationSlot,
   getBookingsToUnlock,
   unlockBooking,
+  getUserBookings,
+  getSessions,
+  getEnergy,
+  getUserConsumption,
+  getUserSpending,
+  getUserInfo,
 };
