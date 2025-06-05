@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import { IoPaperPlaneSharp } from "react-icons/io5";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import "leaflet.heat";
@@ -51,24 +52,24 @@ const HeatmapLayer: React.FC<{ markers: CustomMarker[] }> = ({ markers }) => {
   const map = useMap();
 
   useEffect(() => {
-    const heatPoints = markers.map(marker => [
+    const heatPoints = markers.map((marker) => [
       marker.latlng.latitude,
       marker.latlng.longitude,
       1.0,
     ]) as [number, number, number][];
 
     const heatLayer = L.heatLayer(heatPoints, {
-        radius: 25,
-        blur: 18,
-        maxZoom: 15,          // Cap when heat fades
-        gradient: {           // Custom color ramp
-          0.2: 'blue',
-          0.6: 'lime',
-          0.8: 'orange',
-          1.0: 'red',
-        },
-      }
-    );
+      radius: 25,
+      blur: 18,
+      maxZoom: 15, // Cap when heat fades
+      gradient: {
+        // Custom color ramp
+        0.2: "blue",
+        0.6: "lime",
+        0.8: "orange",
+        1.0: "red",
+      },
+    });
     heatLayer.addTo(map);
 
     return () => {
@@ -79,7 +80,6 @@ const HeatmapLayer: React.FC<{ markers: CustomMarker[] }> = ({ markers }) => {
   return null;
 };
 
-
 const defaultBlueMarker = L.icon({
   iconUrl: markerIconPng,
   iconSize: [25, 41],
@@ -87,17 +87,21 @@ const defaultBlueMarker = L.icon({
   popupAnchor: [1, -34],
 });
 
-const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, viewMode }) => {
+const MapComponent: React.FC<MapComponentProps> = ({
+  markers,
+  startPosition,
+  viewMode,
+}) => {
   // const { axiosInstance } = useAuth();
-  const [ markerIcons, setMarkerIcons ] = useState<Record<string, L.Icon>>({});
+  const [markerIcons, setMarkerIcons] = useState<Record<string, L.Icon>>({});
 
   useEffect(() => {
     const icons: Record<string, L.Icon> = {};
     markers.forEach((marker) => {
       icons[marker.stationID] = L.icon({
         iconUrl: defaultBlueMarker.options.iconUrl || "",
-        iconSize: [75, 82],       // <- Better size
-        iconAnchor: [36, 50],     // <- Center bottom point
+        iconSize: [75, 82], // <- Better size
+        iconAnchor: [36, 50], // <- Center bottom point
         popupAnchor: [1, -32],
         className: "rounded-lg",
         crossOrigin: "anonymous",
@@ -130,7 +134,12 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
     }, [map]);
 
     return null;
-  }
+  };
+
+  const handleViewDirections = (latitude: number, longitude: number) => {
+    const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
+    window.open(googleMapsUrl, "_blank");
+  };
 
   return (
     <MapContainer
@@ -141,16 +150,16 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
     >
       <MapMemoryWrapper></MapMemoryWrapper>
       <TileLayer
-            data-testid="station-map-container"
-
+        data-testid="station-map-container"
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       />
 
-      {viewMode === "heatmap" && <HeatmapLayer markers={markers} data-testid="heatmap-layer"/>}
+      {viewMode === "heatmap" && (
+        <HeatmapLayer markers={markers} data-testid="heatmap-layer" />
+      )}
 
       {viewMode === "markers" &&
-
         markers.map((marker, index) => (
           <Marker
             key={index}
@@ -159,22 +168,36 @@ const MapComponent: React.FC<MapComponentProps> = ({ markers, startPosition, vie
             data-testid={`station-marker-${marker.stationID}`}
           >
             <Popup>
-              <div className="text-center" data-testid={`station-popup-${marker.stationID}`}>
-                <h2 className="font-bold" data-testid={`station-popup-title-${marker.stationID}`}>{marker.title}</h2>
-                <p data-testid={`station-popup-address-${marker.stationID}`}>{marker.address}</p>
-                <button
-                  className="mt-1 px-3 py-1 bg-blue-800 text-white hover:bg-blue-700 rounded-md"
-                  onClick={marker.callable}
-                  data-testid={`station-popup-view-details-button-${marker.stationID}`}
+              <div
+                className="text-center"
+                data-testid={`station-popup-${marker.stationID}`}
+              >
+                <h2
+                  className="font-bold"
+                  data-testid={`station-popup-title-${marker.stationID}`}
                 >
-                  {"View Details"}
-                </button>
+                  {marker.title}
+                </h2>
+                <p data-testid={`station-popup-address-${marker.stationID}`}>
+                  {marker.address}
+                </p>
+                <div className="mt-1 flex items-center justify-center gap-2">
+                  <button
+                    className="mt-1 px-3 py-1 bg-blue-800 text-white hover:bg-blue-700 rounded-md"
+                    onClick={marker.callable}
+                    data-testid={`station-popup-view-details-button-${marker.stationID}`}
+                  >
+                    {"View Details"}
+                  </button>
+                  <IoPaperPlaneSharp
+                    className="text-blue-800 hover:text-blue-600 cursor-pointer text-xl"
+                    onClick={() => handleViewDirections(marker.latlng.latitude, marker.latlng.longitude)}
+                  />
+                </div>
               </div>
             </Popup>
           </Marker>
-        ))
-      }
-
+        ))}
     </MapContainer>
   );
 };
